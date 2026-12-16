@@ -198,7 +198,9 @@
     /* Zona de cartas ampliada */
     .board-container {
       width: 100%;
-      display: block;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .board-grid {
@@ -207,12 +209,11 @@
       width: 100%;
     }
 
-    /* Proporción garantizada mediante padding-top para evitar colapso de altura en Grid */
+    /* Celda y giro 3D estricto sobre su eje central sin solapamientos */
     .card-slot {
       position: relative;
       width: 100%;
-      height: 0;
-      padding-top: 72%;
+      aspect-ratio: 4 / 3;
       perspective: 1000px;
       z-index: 1;
       user-select: none;
@@ -223,8 +224,7 @@
     }
 
     .card-inner {
-      position: absolute;
-      inset: 0;
+      position: relative;
       width: 100%;
       height: 100%;
       transform-style: preserve-3d;
@@ -271,18 +271,18 @@
 
     .card-code {
       font-family: monospace;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--blue);
-      opacity: 0.9;
+      opacity: 0.85;
       letter-spacing: 1px;
     }
 
     .card-emblem {
-      width: 30px;
-      height: 30px;
-      margin-bottom: 4px;
+      width: 28px;
+      height: 28px;
+      margin-bottom: 3px;
       color: var(--accent);
-      opacity: 0.95;
+      opacity: 0.9;
     }
 
     /* Anverso con fotografía real */
@@ -310,7 +310,7 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: linear-gradient(to top, rgba(2, 6, 23, 0.95) 0%, rgba(2, 6, 23, 0.72) 75%, transparent 100%);
+      background: linear-gradient(to top, rgba(2, 6, 23, 0.94) 0%, rgba(2, 6, 23, 0.7) 75%, transparent 100%);
       padding: 14px 6px 4px;
       font-size: 0.72rem;
       font-weight: 600;
@@ -328,10 +328,9 @@
       font-weight: 700;
       padding: 1px 5px;
       border-radius: 3px;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.82);
       color: var(--blue);
       border: 1px solid rgba(56, 189, 248, 0.3);
-      z-index: 2;
     }
 
     .card-tag.sevilla {
@@ -624,6 +623,7 @@
   </div>
 
   <script>
+    // Banco de 24 obras reales con archivo en Wikimedia Commons (12 locales + 12 internacionales/nacionales)
     const STRUCTURES_DB = [
       // 12 SEVILLA Y ANDALUCÍA
       {
@@ -766,426 +766,4 @@
       {
         id: "millau",
         name: "Viaducto de Millau",
-        region: "mundo",
-        tag: "Francia",
-        file: "ViaducdeMillau.jpg",
-        type: "Atirantado multipila · Altura máx.: 343 m (2004)",
-        desc: "Diseñado por Michel Virlogeux y Norman Foster; ostenta el récord mundial de altura estructural de pila-mástil sobre el valle del Tarn."
-      },
-      {
-        id: "rande",
-        name: "Puente de Rande",
-        region: "mundo",
-        tag: "España",
-        file: "Puente_de_Rande.jpg",
-        type: "Atirantado · Luz principal: 401 m (1978)",
-        desc: "Cruza la ría de Vigo; fue ampliado en 2017 añadiendo dos tableros laterales externos sin interrumpir el tráfico."
-      },
-      {
-        id: "segovia",
-        name: "Acueducto de Segovia",
-        region: "mundo",
-        tag: "España",
-        file: "Aqueduct_of_Segovia_08.jpg",
-        type: "Ingeniería hidráulica romana · Siglo II d.C.",
-        desc: "Conducción de agua de 167 arcos de sillares de granito unidos a hueso sin argamasa, ejemplo cumbre de equilibrio por gravedad."
-      },
-      {
-        id: "vizcaya",
-        name: "Puente de Vizcaya",
-        region: "mundo",
-        tag: "España",
-        file: "Puente_Colgante_Portugalete.jpg",
-        type: "Puente transbordador · Luz: 160 m (1893)",
-        desc: "Proyectado por Alberto de Palacio; primer puente transbordador del mundo con barquilla suspendida y Patrimonio de la Humanidad."
-      },
-      {
-        id: "akashi",
-        name: "Gran Puente de Akashi Kaikyō",
-        region: "mundo",
-        tag: "Japón",
-        file: "Akashi_Bridge.JPG",
-        type: "Colgante · Luz principal: 1.991 m (1998)",
-        desc: "Uno de los puentes colgantes con mayor vano central del planeta, diseñado con amortiguadores sísmicos para resistir terremotos y tifones."
-      },
-      {
-        id: "forth",
-        name: "Puente de Forth",
-        region: "mundo",
-        tag: "Escocia",
-        file: "Forth_Bridge_2015.jpg",
-        type: "Celosía en voladizo (Cantilever) · 1890",
-        desc: "Referente histórico de las estructuras metálicas ferroviarias en voladizo compensado sobre el fiordo de Forth."
-      },
-      {
-        id: "sydney",
-        name: "Puente de la Bahía de Sídney",
-        region: "mundo",
-        tag: "Australia",
-        file: "Sydney_Harbour_Bridge_from_Cirular_Quay.jpg",
-        type: "Arco metálico triarticulado · Luz: 503 m (1932)",
-        desc: "Uno de los mayores puentes en arco de acero del mundo, con tablero inferior suspendido de péndolas verticales."
-      },
-      {
-        id: "vasco",
-        name: "Puente Vasco da Gama",
-        region: "mundo",
-        tag: "Portugal",
-        file: "Ponte_Vasco_da_Gama_Lisboa.jpg",
-        type: "Atirantado y viaducto · Longitud: 17,2 km (1998)",
-        desc: "Cruza el estuario del Tajo en Lisboa combinando un tramo central atirantado de 420 m de luz con kilómetros de viaductos de acceso."
-      },
-      {
-        id: "alcantara",
-        name: "Puente de Alcántara",
-        region: "mundo",
-        tag: "España",
-        file: "Puente_de_Alcantara,_Caceres.jpg",
-        type: "Arcos de fábrica romana · Altura: 71 m (106 d.C.)",
-        desc: "Obra de Cayo Julio Lacer sobre el río Tajo en Cáceres; hito de la ingeniería civil romana conservado en servicio."
-      }
-    ];
-
-    let numPairs = 12;
-    let regionFilter = "all";
-    let flippedCards = [];
-    let matchedCount = 0;
-    let attempts = 0;
-    let lockBoard = false;
-    let timerStarted = false;
-    let startTime = 0;
-    let penaltyMs = 0;
-    let timerInterval = null;
-    let peekUsed = false;
-
-    const boardEl = document.getElementById("board");
-    const sliderEl = document.getElementById("pairs-slider");
-    const pairsCountLabel = document.getElementById("pairs-count-label");
-    const diffBadge = document.getElementById("difficulty-badge");
-    const regionSelect = document.getElementById("region-filter");
-    const timerEl = document.getElementById("timer");
-    const pairsFoundEl = document.getElementById("pairs-found");
-    const attemptsEl = document.getElementById("attempts");
-    const techSheetEl = document.getElementById("tech-sheet");
-    const rankingListEl = document.getElementById("ranking-list");
-    const btnRestart = document.getElementById("btn-restart");
-    const btnPeek = document.getElementById("btn-peek");
-    const winModal = document.getElementById("win-modal");
-    const teamInput = document.getElementById("team-name-input");
-
-    function getWikimediaUrl(filename) {
-      return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=640`;
-    }
-
-    function getFallbackDataUri(item) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
-        <rect width="400" height="300" fill="url(#g)"/>
-        <path d="M20 210 Q200 70 380 210" stroke="#f59e0b" stroke-width="6" fill="none"/>
-        <line x1="20" y1="210" x2="380" y2="210" stroke="#38bdf8" stroke-width="4"/>
-        <text x="200" y="155" fill="#f8fafc" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle">${item.name}</text>
-        <text x="200" y="180" fill="#94a3b8" font-family="sans-serif" font-size="13" text-anchor="middle">${item.tag}</text>
-      </svg>`;
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-    }
-
-    function updateDifficultyUI() {
-      if (regionFilter !== "all" && numPairs > 12) {
-        numPairs = 12;
-        sliderEl.value = 12;
-      }
-      sliderEl.max = regionFilter === "all" ? 24 : 12;
-
-      pairsCountLabel.innerHTML = `<strong>${numPairs}</strong> parejas (${numPairs * 2} cartas)`;
-
-      if (numPairs <= 11) {
-        diffBadge.textContent = "Fácil / Calentamiento";
-      } else if (numPairs <= 15) {
-        diffBadge.textContent = "Medio / Fase Local Sevilla";
-      } else if (numPairs <= 20) {
-        diffBadge.textContent = "Difícil / Fase Nacional";
-      } else {
-        diffBadge.textContent = "Experto CICCP (Máximo)";
-      }
-    }
-
-    function computeGridColumns(totalCards) {
-      if (totalCards <= 20) return 5;
-      if (totalCards <= 24) return 6;
-      if (totalCards <= 30) return 6;
-      if (totalCards <= 36) return 6;
-      if (totalCards <= 42) return 7;
-      return 8;
-    }
-
-    function formatTime(ms) {
-      const totalSeconds = ms / 1000;
-      const mins = Math.floor(totalSeconds / 60);
-      const secs = Math.floor(totalSeconds % 60);
-      const tenths = Math.floor((ms % 1000) / 100);
-      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${tenths}`;
-    }
-
-    function startTimer() {
-      if (timerStarted) return;
-      timerStarted = true;
-      startTime = performance.now();
-      timerInterval = setInterval(() => {
-        const elapsed = performance.now() - startTime + penaltyMs;
-        timerEl.textContent = formatTime(elapsed);
-      }, 100);
-    }
-
-    function stopTimer() {
-      clearInterval(timerInterval);
-      timerInterval = null;
-    }
-
-    function shuffle(array) {
-      const arr = [...array];
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-
-    function initGame() {
-      stopTimer();
-      timerStarted = false;
-      penaltyMs = 0;
-      flippedCards = [];
-      matchedCount = 0;
-      attempts = 0;
-      lockBoard = false;
-      peekUsed = false;
-      btnPeek.disabled = false;
-
-      timerEl.textContent = "00:00.0";
-      attemptsEl.textContent = "0";
-      updateDifficultyUI();
-      pairsFoundEl.textContent = `0 / ${numPairs}`;
-
-      let pool = STRUCTURES_DB;
-      if (regionFilter !== "all") {
-        pool = STRUCTURES_DB.filter(item => item.region === regionFilter);
-      }
-
-      const selected = shuffle(pool).slice(0, numPairs);
-      const deck = shuffle([...selected, ...selected]);
-
-      const cols = computeGridColumns(deck.length);
-      boardEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-      boardEl.innerHTML = "";
-
-      deck.forEach((item, index) => {
-        const slot = document.createElement("div");
-        slot.className = "card-slot";
-        slot.dataset.id = item.id;
-
-        const imgUrl = getWikimediaUrl(item.file);
-        const fallbackUrl = getFallbackDataUri(item);
-
-        slot.innerHTML = `
-          <div class="card-inner">
-            <div class="card-face card-front">
-              <svg class="card-emblem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M2 18h20M4 18v-4a8 8 0 0 1 16 0v4M12 6v12M8 8v10M16 8v10"/>
-              </svg>
-              <span class="card-code">ICCP-${String(index + 1).padStart(2, "0")}</span>
-            </div>
-            <div class="card-face card-back">
-              <span class="card-tag ${item.region === 'sevilla' ? 'sevilla' : ''}">${item.tag}</span>
-              <img src="${imgUrl}" alt="${item.name}" loading="eager" onerror="this.onerror=null;this.src='${fallbackUrl}';" />
-              <div class="card-caption">${item.name}</div>
-            </div>
-          </div>
-        `;
-
-        slot.addEventListener("click", () => handleCardClick(slot, item));
-        boardEl.appendChild(slot);
-      });
-    }
-
-    function handleCardClick(slot, item) {
-      if (lockBoard) return;
-      if (slot.classList.contains("flipped") || slot.classList.contains("matched")) return;
-
-      startTimer();
-      slot.classList.add("flipped", "is-active");
-      flippedCards.push({ slot, item });
-
-      if (flippedCards.length === 2) {
-        attempts++;
-        attemptsEl.textContent = attempts;
-        checkForMatch();
-      }
-    }
-
-    function checkForMatch() {
-      const [first, second] = flippedCards;
-      const isMatch = first.item.id === second.item.id;
-
-      if (isMatch) {
-        first.slot.classList.add("matched");
-        second.slot.classList.add("matched");
-        first.slot.classList.remove("is-active");
-        second.slot.classList.remove("is-active");
-
-        matchedCount++;
-        pairsFoundEl.textContent = `${matchedCount} / ${numPairs}`;
-        updateTechSheet(first.item);
-
-        flippedCards = [];
-        if (matchedCount === numPairs) {
-          handleWin();
-        }
-      } else {
-        lockBoard = true;
-        setTimeout(() => {
-          first.slot.classList.remove("flipped", "is-active");
-          second.slot.classList.remove("flipped", "is-active");
-          flippedCards = [];
-          lockBoard = false;
-        }, 850);
-      }
-    }
-
-    function updateTechSheet(item) {
-      techSheetEl.innerHTML = `
-        <strong>${item.name}</strong>
-        <span class="tech-meta">${item.tag} · ${item.type}</span>
-        <div>${item.desc}</div>
-      `;
-    }
-
-    function handleWin() {
-      stopTimer();
-      const elapsed = performance.now() - startTime + penaltyMs;
-      const formatted = formatTime(elapsed);
-      const accuracy = Math.round((numPairs / attempts) * 100);
-
-      document.getElementById("final-time").textContent = formatted;
-      document.getElementById("final-pairs").textContent = `${numPairs} parejas`;
-      document.getElementById("final-accuracy").textContent = `${accuracy}%`;
-
-      winModal.dataset.elapsedMs = Math.round(elapsed);
-      winModal.dataset.formatted = formatted;
-      winModal.dataset.accuracy = accuracy;
-      winModal.classList.add("open");
-      teamInput.focus();
-    }
-
-    btnPeek.addEventListener("click", () => {
-      if (peekUsed || lockBoard) return;
-      startTimer();
-      peekUsed = true;
-      btnPeek.disabled = true;
-      penaltyMs += 5000;
-      lockBoard = true;
-
-      const allSlots = document.querySelectorAll(".card-slot:not(.matched)");
-      allSlots.forEach(s => s.classList.add("flipped", "is-active"));
-
-      setTimeout(() => {
-        allSlots.forEach(s => {
-          if (!flippedCards.some(fc => fc.slot === s)) {
-            s.classList.remove("flipped", "is-active");
-          }
-        });
-        lockBoard = false;
-      }, 2500);
-    });
-
-    const STORAGE_KEY = "olimpiada_caminos_memory_ranking_v1";
-
-    function loadRanking() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveRanking(records) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-    }
-
-    function renderRanking() {
-      const records = loadRanking();
-      rankingListEl.innerHTML = "";
-
-      if (records.length === 0) {
-        rankingListEl.innerHTML = `<li class="ranking-item"><span class="rank-sub">Aún no hay tiempos registrados. ¡Completa un tablero!</span></li>`;
-        return;
-      }
-
-      records.sort((a, b) => {
-        if (b.pairs !== a.pairs) return b.pairs - a.pairs;
-        return a.ms - b.ms;
-      });
-
-      records.slice(0, 15).forEach((rec, idx) => {
-        const li = document.createElement("li");
-        li.className = `ranking-item ${idx === 0 ? "top-1" : ""}`;
-        li.innerHTML = `
-          <div class="rank-left">
-            <span class="rank-team">${idx + 1}. ${escapeHtml(rec.team)}</span>
-            <span class="rank-sub">${rec.pairs} parejas · Precisión ${rec.accuracy}%</span>
-          </div>
-          <span class="rank-time">${rec.time}</span>
-        `;
-        rankingListEl.appendChild(li);
-      });
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
-      }[m]));
-    }
-
-    document.getElementById("btn-save-score").addEventListener("click", () => {
-      const teamName = teamInput.value.trim() || "Equipo Caminos ETSi";
-      const records = loadRanking();
-      records.push({
-        team: teamName,
-        pairs: numPairs,
-        ms: Number(winModal.dataset.elapsedMs),
-        time: winModal.dataset.formatted,
-        accuracy: winModal.dataset.accuracy,
-        date: new Date().toLocaleDateString("es-ES")
-      });
-      saveRanking(records);
-      renderRanking();
-      winModal.classList.remove("open");
-    });
-
-    document.getElementById("btn-close-modal").addEventListener("click", () => {
-      winModal.classList.remove("open");
-    });
-
-    document.getElementById("btn-clear-ranking").addEventListener("click", () => {
-      if (confirm("¿Seguro que deseas borrar todo el historial de tiempos?")) {
-        localStorage.removeItem(STORAGE_KEY);
-        renderRanking();
-      }
-    });
-
-    sliderEl.addEventListener("input", (e) => {
-      numPairs = Number(e.target.value);
-      initGame();
-    });
-
-    regionSelect.addEventListener("change", (e) => {
-      regionFilter = e.target.value;
-      initGame();
-    });
-
-    btnRestart.addEventListener("click", initGame);
-
-    renderRanking();
-    initGame();
-  </script>
-</body>
-</html>
+        region: "
