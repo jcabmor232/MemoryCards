@@ -1,1191 +1,1512 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Memory ICCP — VIII Olimpiada de Ingeniería de Caminos (Sevilla)</title>
-  <style>
-    :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --border: #334155;
-      --accent: #f59e0b;
-      --accent-hover: #d97706;
-      --blue: #38bdf8;
-      --green: #10b981;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --card-back: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    /* Cabecera compacta */
-    header {
-      background: linear-gradient(90deg, #0f172a 0%, #172554 50%, #0f172a 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-badge {
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: 800;
-      font-size: 0.78rem;
-      padding: 3px 8px;
-      border-radius: 4px;
-      letter-spacing: 0.5px;
-    }
-
-    .brand h1 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.2px;
-    }
-
-    .brand span {
-      color: var(--blue);
-      font-weight: 500;
-      font-size: 0.85rem;
-    }
-
-    /* Barra de controles compacta en 1 sola fila */
-    .controls-bar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 7px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.85rem;
-    }
-
-    .control-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .slider-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-2);
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-
-    input[type="range"] {
-      accent-color: var(--accent);
-      width: 130px;
-      cursor: pointer;
-    }
-
-    .diff-badge {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--accent);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      white-space: nowrap;
-    }
-
-    select, button {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    select:hover, button:hover {
-      border-color: var(--blue);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: 700;
-      border-color: var(--accent);
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .btn-peek {
-      border-color: rgba(56, 189, 248, 0.4);
-      color: var(--blue);
-    }
-
-    .btn-peek:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* HUD de métricas en tiempo real */
-    .hud-stats {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .stat-pill {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      background: #0f172a;
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .stat-pill strong {
-      color: var(--accent);
-      font-size: 0.95rem;
-    }
-
-    /* Contenedor principal maximizado */
-    .workspace {
-      flex: 1;
-      max-width: 1760px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 10px 14px;
-      display: grid;
-      grid-template-columns: 1fr 290px;
-      gap: 14px;
-      align-items: start;
-    }
-
-    /* Zona de cartas ampliada */
-    .board-container {
-      width: 100%;
-      display: block;
-    }
-
-    .board-grid {
-      display: grid;
-      gap: 8px;
-      width: 100%;
-    }
-
-    /* Proporción garantizada mediante padding-top para evitar colapso de altura en Grid */
-    .card-slot {
-      position: relative;
-      width: 100%;
-      height: 0;
-      padding-top: 72%;
-      perspective: 1000px;
-      z-index: 1;
-      user-select: none;
-    }
-
-    .card-slot.is-active {
-      z-index: 10;
-    }
-
-    .card-inner {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transform-origin: center center;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-      cursor: pointer;
-    }
-
-    .card-slot.flipped .card-inner,
-    .card-slot.matched .card-inner {
-      transform: rotateY(180deg);
-    }
-
-    .card-face {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1.5px solid var(--border);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-    }
-
-    /* Dorso técnico de ingeniería */
-    .card-front {
-      background: var(--card-back);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px;
-      background-image:
-        radial-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
-        linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
-      background-size: 14px 14px, 100% 100%;
-    }
-
-    .card-front:hover {
-      border-color: var(--accent);
-    }
-
-    .card-code {
-      font-family: monospace;
-      font-size: 0.75rem;
-      color: var(--blue);
-      opacity: 0.9;
-      letter-spacing: 1px;
-    }
-
-    .card-emblem {
-      width: 30px;
-      height: 30px;
-      margin-bottom: 4px;
-      color: var(--accent);
-      opacity: 0.95;
-    }
-
-    /* Anverso con fotografía real */
-    .card-back {
-      transform: rotateY(180deg);
-      background: #0f172a;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .card-slot.matched .card-back {
-      border-color: var(--green);
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
-    }
-
-    .card-back img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .card-caption {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: linear-gradient(to top, rgba(2, 6, 23, 0.95) 0%, rgba(2, 6, 23, 0.72) 75%, transparent 100%);
-      padding: 14px 6px 4px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      line-height: 1.15;
-      color: #f8fafc;
-      text-align: center;
-      text-shadow: 0 1px 2px #000;
-    }
-
-    .card-tag {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      font-size: 0.62rem;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 3px;
-      background: rgba(15, 23, 42, 0.85);
-      color: var(--blue);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      z-index: 2;
-    }
-
-    .card-tag.sevilla {
-      color: var(--accent);
-      border-color: rgba(245, 158, 11, 0.4);
-    }
-
-    /* Panel lateral derecho: Ficha técnica y Ranking */
-    aside {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 11px;
-    }
-
-    .panel h2 {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--blue);
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .tech-sheet {
-      font-size: 0.8rem;
-      line-height: 1.4;
-      color: var(--muted);
-      min-height: 88px;
-    }
-
-    .tech-sheet strong {
-      color: var(--text);
-      display: block;
-      font-size: 0.88rem;
-      margin-bottom: 3px;
-    }
-
-    .tech-meta {
-      display: inline-block;
-      font-size: 0.72rem;
-      color: var(--accent);
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-
-    .ranking-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 360px;
-      overflow-y: auto;
-    }
-
-    .ranking-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 8px;
-      font-size: 0.78rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .ranking-item.top-1 {
-      border-color: var(--accent);
-      background: rgba(245, 158, 11, 0.08);
-    }
-
-    .rank-left {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .rank-team {
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .rank-sub {
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
-
-    .rank-time {
-      font-family: monospace;
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: var(--green);
-    }
-
-    .btn-clear {
-      font-size: 0.7rem;
-      padding: 2px 6px;
-      color: var(--muted);
-    }
-
-    /* Modal de victoria y registro de equipo */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      max-width: 420px;
-      width: 100%;
-      padding: 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal h3 {
-      color: var(--accent);
-      font-size: 1.15rem;
-      margin-bottom: 6px;
-    }
-
-    .modal p {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .modal-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-      text-align: center;
-    }
-
-    .modal-stat-box {
-      background: var(--surface-2);
-      padding: 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-    }
-
-    .modal-stat-box span {
-      display: block;
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
-
-    .modal-stat-box strong {
-      font-size: 1rem;
-      color: var(--text);
-    }
-
-    .modal input[type="text"] {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--text);
-      font-size: 0.9rem;
-      margin-bottom: 12px;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    @media (max-width: 1024px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-      aside {
-        flex-direction: row;
-        flex-wrap: wrap;
-      }
-      aside .panel {
-        flex: 1;
-        min-width: 260px;
-      }
-    }
-  </style>
-</head>
-<body>
-
-  <header>
-    <div class="brand">
-      <span class="brand-badge">VIII OLIMPIADA ICCP</span>
-      <h1>Prueba de Agudeza Visual: Estructuras y Puentes <span>| Sede ETSi Sevilla</span></h1>
-    </div>
-    <div class="hud-stats">
-      <div class="stat-pill">⏱️ Tiempo: <strong id="timer">00:00.0</strong></div>
-      <div class="stat-pill">🧩 Parejas: <strong id="pairs-found">0 / 12</strong></div>
-      <div class="stat-pill">🎯 Intentos: <strong id="attempts">0</strong></div>
-    </div>
-  </header>
-
-  <section class="controls-bar">
-    <div class="control-group">
-      <div class="slider-wrap">
-        <label for="pairs-slider"><strong>Dificultad:</strong></label>
-        <input type="range" id="pairs-slider" min="10" max="24" step="1" value="12" />
-        <span id="pairs-count-label"><strong>12</strong> parejas (24 cartas)</span>
-        <span id="difficulty-badge" class="diff-badge">Fase Local Sevilla</span>
-      </div>
-
-      <select id="region-filter" title="Filtrar ámbito geográfico">
-        <option value="all">Todas las obras (Sevilla + Mundo)</option>
-        <option value="sevilla">Solo Sevilla y Andalucía (12 obras)</option>
-        <option value="mundo">Solo Nacional e Internacional (12 obras)</option>
-      </select>
-    </div>
-
-    <div class="control-group">
-      <button id="btn-peek" class="btn-peek" title="Muestra todas las cartas 2.5s (+5s penalización)">👁️ Inspección rápida (+5s)</button>
-      <button id="btn-restart" class="btn-primary">🔄 Nueva Prueba</button>
-    </div>
-  </section>
-
-  <main class="workspace">
-    <div class="board-container">
-      <div id="board" class="board-grid"></div>
-    </div>
-
-    <aside>
-      <div class="panel">
-        <h2>📐 Ficha Técnica de Obra</h2>
-        <div id="tech-sheet" class="tech-sheet">
-          <strong>Levanta una pareja para inspeccionar</strong>
-          Identifica las estructuras emblemáticas de la Ingeniería de Caminos, Canales y Puentes en el menor tiempo posible.
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>
-          🏆 Ranking de Equipos
-          <button id="btn-clear-ranking" class="btn-clear" title="Borrar registros">Limpiar</button>
-        </h2>
-        <ul id="ranking-list" class="ranking-list"></ul>
-      </div>
-    </aside>
-  </main>
-
-  <!-- Modal Finalización -->
-  <div id="win-modal" class="modal-backdrop">
-    <div class="modal">
-      <h3>✅ ¡Prueba Completada!</h3>
-      <p>Has emparejado todas las estructuras de ingeniería civil.</p>
-      <div class="modal-stats">
-        <div class="modal-stat-box">
-          <span>TIEMPO FINAL</span>
-          <strong id="final-time">00:00.0</strong>
-        </div>
-        <div class="modal-stat-box">
-          <span>DIFICULTAD</span>
-          <strong id="final-pairs">12 parejas</strong>
-        </div>
-        <div class="modal-stat-box">
-          <span>PRECISIÓN</span>
-          <strong id="final-accuracy">100%</strong>
-        </div>
-      </div>
-      <input type="text" id="team-name-input" placeholder="Nombre del equipo o IES (ej. Equipo ETSi Sevilla)" maxlength="32" />
-      <div class="modal-actions">
-        <button id="btn-close-modal">Cerrar</button>
-        <button id="btn-save-score" class="btn-primary">Guardar en Ranking</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const STRUCTURES_DB = [
-      // 12 SEVILLA Y ANDALUCÍA
-      {
-        id: "centenario",
-        name: "Puente del V Centenario",
-        region: "sevilla",
-        tag: "Sevilla",
-        file: "Puente_del_Centenario_Sevilla.jpg",
-        type: "Atirantado · Luz principal: 265 m (1991)",
-        desc: "Salva la dársena del Guadalquivir en la SE-30 con gálibo de 45 m para permitir el paso de grandes buques al Puerto de Sevilla."
-      },
-      {
-        id: "triana",
-        name: "Puente de Isabel II (Triana)",
-        region: "sevilla",
-        tag: "Sevilla",
-        file: "Puente_de_Triana,_Sevilla.jpg",
-        type: "Arcos de fundición · 1852",
-        desc: "Puente de hierro más antiguo conservado en España, inspirado en el desaparecido puente del Carrousel de París."
-      },
-      {
-        id: "barqueta",
-        name: "Puente de la Barqueta",
-        region: "sevilla",
-        tag: "Sevilla",
-        file: "Puente_de_la_Barqueta_Sevilla.jpg",
-        type: "Arco atirantado (Bow-string) · Luz: 168 m (1992)",
-        desc: "Diseñado por Juan José Arenas y Marcos J. Pantaleón para la Expo'92, con tablero suspendido sin apoyos intermedios en el cauce."
-      },
-      {
-        id: "alamillo",
-        name: "Puente del Alamillo",
-        region: "sevilla",
-        tag: "Sevilla",
-        file: "Puente_del_Alamillo,_Sevilla.jpg",
-        type: "Atirantado de pilono inclinado · Luz: 200 m (1992)",
-        desc: "Obra de Santiago Calatrava cuyo mástil inclinado de 142 m equilibra el tablero por peso propio sin tirantes de retenida."
-      },
-      {
-        id: "santelmo",
-        name: "Puente de San Telmo",
-        region: "sevilla",
-        tag: "Sevilla",
-        file: "Puente_de_San_Telmo_-_Sevilla.jpg",
-        type: "Arcos de hormigón armado · 1931",
-        desc: "Diseñado por José Eugenio Ribera; originalmente contaba con un tramo central basculante tipo Scherzer sustituido por arco fijo en los años 60."
-      },
-      {
-        id: "cachorro",
-        name: "Puente del Cristo de la Expiración",
-        region: "sevilla",
-        tag: "Sevilla",
-        file: "Puente_del_Cristo_de_la_Expiracion_Sevilla.jpg",
-        type: "Arco rebajado · Luz: 132 m (1991)",
-        desc: "Conocido como puente del Cachorro, diseñado por José Luis Manzanares con toldos textiles inspirados en la tradición sevillana."
-      },
-      {
-        id: "cartuja",
-        name: "Pasarela de la Cartuja",
-        region: "sevilla",
-        tag: "Sevilla",
-        file: "Pasarela_de_la_Cartuja_Sevilla.jpg",
-        type: "Viga cajón continua · Luz: 170 m (1991)",
-        desc: "Elegante pasarela peatonal de canto estrictamente constante (2,35 m) proyectada por Fritz Leonhardt y Luis Viñuela."
-      },
-      {
-        id: "delicias",
-        name: "Puente de las Delicias",
-        region: "sevilla",
-        tag: "Sevilla",
-        file: "Puente_de_las_Delicias_Sevilla.jpg",
-        type: "Puente móvil basculante · 1990",
-        desc: "Estructura doble independiente (ferroviaria y viaria) que se eleva hidráulicamente para dar paso al tráfico marítimo del puerto."
-      },
-      {
-        id: "sanbernardo",
-        name: "Puente de San Bernardo",
-        region: "sevilla",
-        tag: "Sevilla",
-        file: "Puente_de_San_Bernardo,_Sevilla.jpg",
-        type: "Viaducto urbano en arco · 1924",
-        desc: "Proyecto de Juan Talavera y Heredia que salvaba la antigua trinchera ferroviaria conectando el centro con el barrio de San Bernardo."
-      },
-      {
-        id: "pepa",
-        name: "Puente de la Constitución de 1812",
-        region: "sevilla",
-        tag: "Cádiz",
-        file: "Puente_de_la_Constitucion_de_1812_Cadiz.jpg",
-        type: "Atirantado · Luz principal: 540 m (2015)",
-        desc: "Diseñado por Javier Manterola sobre la bahía de Cádiz; es uno de los puentes atirantados de mayor luz y gálibo (69 m) de Europa."
-      },
-      {
-        id: "ronda",
-        name: "Puente Nuevo de Ronda",
-        region: "sevilla",
-        tag: "Málaga",
-        file: "Puente_Nuevo_de_Ronda.jpg",
-        type: "Fábrica de sillería · Altura: 98 m (1793)",
-        desc: "Monumental obra de ingeniería histórica proyectada por José Martín de Aldehuela sobre el Tajo de Ronda."
-      },
-      {
-        id: "cordoba",
-        name: "Puente Romano de Córdoba",
-        region: "sevilla",
-        tag: "Córdoba",
-        file: "Puente_romano_de_Cordoba.jpg",
-        type: "Fábrica de 16 arcos · Siglo I a.C.",
-        desc: "Infraestructura viaria fundamental de la Vía Augusta sobre el río Guadalquivir con tajamares triangulares y cilíndricos."
-      },
-
-      // 12 NACIONALES E INTERNACIONALES
-      {
-        id: "goldengate",
-        name: "Puente Golden Gate",
-        region: "mundo",
-        tag: "EE. UU.",
-        file: "Golden_Gate_Bridge_as_seen_from_Battery_East.jpg",
-        type: "Colgante · Luz principal: 1.280 m (1937)",
-        desc: "Icónico puente colgante de acero en San Francisco proyectado por Joseph Strauss, Irving Morrow y Charles Ellis."
-      },
-      {
-        id: "towerbridge",
-        name: "Tower Bridge",
-        region: "mundo",
-        tag: "Reino Unido",
-        file: "Tower_Bridge_from_Shad_Thames.jpg",
-        type: "Colgante y basculante · 1894",
-        desc: "Combina dos tramos colgantes laterales con un vano central basculante accionado originalmente por energía hidráulica sobre el Támesis."
-      },
-      {
-        id: "brooklyn",
-        name: "Puente de Brooklyn",
-        region: "mundo",
-        tag: "EE. UU.",
-        file: "Brooklyn_Bridge_Manhattan.jpg",
-        type: "Híbrido colgante-atirantado · Luz: 486 m (1883)",
-        desc: "Obra maestra de John A. Roebling en Nueva York; pionero en el uso de cables de acero galvanizado y cajones neumáticos."
-      },
-      {
-        id: "millau",
-        name: "Viaducto de Millau",
-        region: "mundo",
-        tag: "Francia",
-        file: "ViaducdeMillau.jpg",
-        type: "Atirantado multipila · Altura máx.: 343 m (2004)",
-        desc: "Diseñado por Michel Virlogeux y Norman Foster; ostenta el récord mundial de altura estructural de pila-mástil sobre el valle del Tarn."
-      },
-      {
-        id: "rande",
-        name: "Puente de Rande",
-        region: "mundo",
-        tag: "España",
-        file: "Puente_de_Rande.jpg",
-        type: "Atirantado · Luz principal: 401 m (1978)",
-        desc: "Cruza la ría de Vigo; fue ampliado en 2017 añadiendo dos tableros laterales externos sin interrumpir el tráfico."
-      },
-      {
-        id: "segovia",
-        name: "Acueducto de Segovia",
-        region: "mundo",
-        tag: "España",
-        file: "Aqueduct_of_Segovia_08.jpg",
-        type: "Ingeniería hidráulica romana · Siglo II d.C.",
-        desc: "Conducción de agua de 167 arcos de sillares de granito unidos a hueso sin argamasa, ejemplo cumbre de equilibrio por gravedad."
-      },
-      {
-        id: "vizcaya",
-        name: "Puente de Vizcaya",
-        region: "mundo",
-        tag: "España",
-        file: "Puente_Colgante_Portugalete.jpg",
-        type: "Puente transbordador · Luz: 160 m (1893)",
-        desc: "Proyectado por Alberto de Palacio; primer puente transbordador del mundo con barquilla suspendida y Patrimonio de la Humanidad."
-      },
-      {
-        id: "akashi",
-        name: "Gran Puente de Akashi Kaikyō",
-        region: "mundo",
-        tag: "Japón",
-        file: "Akashi_Bridge.JPG",
-        type: "Colgante · Luz principal: 1.991 m (1998)",
-        desc: "Uno de los puentes colgantes con mayor vano central del planeta, diseñado con amortiguadores sísmicos para resistir terremotos y tifones."
-      },
-      {
-        id: "forth",
-        name: "Puente de Forth",
-        region: "mundo",
-        tag: "Escocia",
-        file: "Forth_Bridge_2015.jpg",
-        type: "Celosía en voladizo (Cantilever) · 1890",
-        desc: "Referente histórico de las estructuras metálicas ferroviarias en voladizo compensado sobre el fiordo de Forth."
-      },
-      {
-        id: "sydney",
-        name: "Puente de la Bahía de Sídney",
-        region: "mundo",
-        tag: "Australia",
-        file: "Sydney_Harbour_Bridge_from_Cirular_Quay.jpg",
-        type: "Arco metálico triarticulado · Luz: 503 m (1932)",
-        desc: "Uno de los mayores puentes en arco de acero del mundo, con tablero inferior suspendido de péndolas verticales."
-      },
-      {
-        id: "vasco",
-        name: "Puente Vasco da Gama",
-        region: "mundo",
-        tag: "Portugal",
-        file: "Ponte_Vasco_da_Gama_Lisboa.jpg",
-        type: "Atirantado y viaducto · Longitud: 17,2 km (1998)",
-        desc: "Cruza el estuario del Tajo en Lisboa combinando un tramo central atirantado de 420 m de luz con kilómetros de viaductos de acceso."
-      },
-      {
-        id: "alcantara",
-        name: "Puente de Alcántara",
-        region: "mundo",
-        tag: "España",
-        file: "Puente_de_Alcantara,_Caceres.jpg",
-        type: "Arcos de fábrica romana · Altura: 71 m (106 d.C.)",
-        desc: "Obra de Cayo Julio Lacer sobre el río Tajo en Cáceres; hito de la ingeniería civil romana conservado en servicio."
-      }
-    ];
-
-    let numPairs = 12;
-    let regionFilter = "all";
-    let flippedCards = [];
-    let matchedCount = 0;
-    let attempts = 0;
-    let lockBoard = false;
-    let timerStarted = false;
-    let startTime = 0;
-    let penaltyMs = 0;
-    let timerInterval = null;
-    let peekUsed = false;
-
-    const boardEl = document.getElementById("board");
-    const sliderEl = document.getElementById("pairs-slider");
-    const pairsCountLabel = document.getElementById("pairs-count-label");
-    const diffBadge = document.getElementById("difficulty-badge");
-    const regionSelect = document.getElementById("region-filter");
-    const timerEl = document.getElementById("timer");
-    const pairsFoundEl = document.getElementById("pairs-found");
-    const attemptsEl = document.getElementById("attempts");
-    const techSheetEl = document.getElementById("tech-sheet");
-    const rankingListEl = document.getElementById("ranking-list");
-    const btnRestart = document.getElementById("btn-restart");
-    const btnPeek = document.getElementById("btn-peek");
-    const winModal = document.getElementById("win-modal");
-    const teamInput = document.getElementById("team-name-input");
-
-    function getWikimediaUrl(filename) {
-      return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=640`;
-    }
-
-    function getFallbackDataUri(item) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
-        <rect width="400" height="300" fill="url(#g)"/>
-        <path d="M20 210 Q200 70 380 210" stroke="#f59e0b" stroke-width="6" fill="none"/>
-        <line x1="20" y1="210" x2="380" y2="210" stroke="#38bdf8" stroke-width="4"/>
-        <text x="200" y="155" fill="#f8fafc" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle">${item.name}</text>
-        <text x="200" y="180" fill="#94a3b8" font-family="sans-serif" font-size="13" text-anchor="middle">${item.tag}</text>
-      </svg>`;
-      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-    }
-
-    function updateDifficultyUI() {
-      if (regionFilter !== "all" && numPairs > 12) {
-        numPairs = 12;
-        sliderEl.value = 12;
-      }
-      sliderEl.max = regionFilter === "all" ? 24 : 12;
-
-      pairsCountLabel.innerHTML = `<strong>${numPairs}</strong> parejas (${numPairs * 2} cartas)`;
-
-      if (numPairs <= 11) {
-        diffBadge.textContent = "Fácil / Calentamiento";
-      } else if (numPairs <= 15) {
-        diffBadge.textContent = "Medio / Fase Local Sevilla";
-      } else if (numPairs <= 20) {
-        diffBadge.textContent = "Difícil / Fase Nacional";
-      } else {
-        diffBadge.textContent = "Experto CICCP (Máximo)";
-      }
-    }
-
-    function computeGridColumns(totalCards) {
-      if (totalCards <= 20) return 5;
-      if (totalCards <= 24) return 6;
-      if (totalCards <= 30) return 6;
-      if (totalCards <= 36) return 6;
-      if (totalCards <= 42) return 7;
-      return 8;
-    }
-
-    function formatTime(ms) {
-      const totalSeconds = ms / 1000;
-      const mins = Math.floor(totalSeconds / 60);
-      const secs = Math.floor(totalSeconds % 60);
-      const tenths = Math.floor((ms % 1000) / 100);
-      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${tenths}`;
-    }
-
-    function startTimer() {
-      if (timerStarted) return;
-      timerStarted = true;
-      startTime = performance.now();
-      timerInterval = setInterval(() => {
-        const elapsed = performance.now() - startTime + penaltyMs;
-        timerEl.textContent = formatTime(elapsed);
-      }, 100);
-    }
-
-    function stopTimer() {
-      clearInterval(timerInterval);
-      timerInterval = null;
-    }
-
-    function shuffle(array) {
-      const arr = [...array];
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-
-    function initGame() {
-      stopTimer();
-      timerStarted = false;
-      penaltyMs = 0;
-      flippedCards = [];
-      matchedCount = 0;
-      attempts = 0;
-      lockBoard = false;
-      peekUsed = false;
-      btnPeek.disabled = false;
-
-      timerEl.textContent = "00:00.0";
-      attemptsEl.textContent = "0";
-      updateDifficultyUI();
-      pairsFoundEl.textContent = `0 / ${numPairs}`;
-
-      let pool = STRUCTURES_DB;
-      if (regionFilter !== "all") {
-        pool = STRUCTURES_DB.filter(item => item.region === regionFilter);
-      }
-
-      const selected = shuffle(pool).slice(0, numPairs);
-      const deck = shuffle([...selected, ...selected]);
-
-      const cols = computeGridColumns(deck.length);
-      boardEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
-      boardEl.innerHTML = "";
-
-      deck.forEach((item, index) => {
-        const slot = document.createElement("div");
-        slot.className = "card-slot";
-        slot.dataset.id = item.id;
-
-        const imgUrl = getWikimediaUrl(item.file);
-        const fallbackUrl = getFallbackDataUri(item);
-
-        slot.innerHTML = `
-          <div class="card-inner">
-            <div class="card-face card-front">
-              <svg class="card-emblem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M2 18h20M4 18v-4a8 8 0 0 1 16 0v4M12 6v12M8 8v10M16 8v10"/>
-              </svg>
-              <span class="card-code">ICCP-${String(index + 1).padStart(2, "0")}</span>
-            </div>
-            <div class="card-face card-back">
-              <span class="card-tag ${item.region === 'sevilla' ? 'sevilla' : ''}">${item.tag}</span>
-              <img src="${imgUrl}" alt="${item.name}" loading="eager" onerror="this.onerror=null;this.src='${fallbackUrl}';" />
-              <div class="card-caption">${item.name}</div>
-            </div>
-          </div>
-        `;
-
-        slot.addEventListener("click", () => handleCardClick(slot, item));
-        boardEl.appendChild(slot);
-      });
-    }
-
-    function handleCardClick(slot, item) {
-      if (lockBoard) return;
-      if (slot.classList.contains("flipped") || slot.classList.contains("matched")) return;
-
-      startTimer();
-      slot.classList.add("flipped", "is-active");
-      flippedCards.push({ slot, item });
-
-      if (flippedCards.length === 2) {
-        attempts++;
-        attemptsEl.textContent = attempts;
-        checkForMatch();
-      }
-    }
-
-    function checkForMatch() {
-      const [first, second] = flippedCards;
-      const isMatch = first.item.id === second.item.id;
-
-      if (isMatch) {
-        first.slot.classList.add("matched");
-        second.slot.classList.add("matched");
-        first.slot.classList.remove("is-active");
-        second.slot.classList.remove("is-active");
-
-        matchedCount++;
-        pairsFoundEl.textContent = `${matchedCount} / ${numPairs}`;
-        updateTechSheet(first.item);
-
-        flippedCards = [];
-        if (matchedCount === numPairs) {
-          handleWin();
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory ICCP | Olimpiada de Caminos - Sede Sevilla (ETSi)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter y JetBrains Mono para telemetría técnica -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        blueprint: {
+                            950: '#061224',
+                            900: '#0b1d3a',
+                            800: '#132d54',
+                            700: '#1e4276',
+                            500: '#0ea5e9',
+                            400: '#38bdf8',
+                        },
+                        safety: {
+                            500: '#f97316',
+                            600: '#ea580c',
+                        }
+                    }
+                }
+            }
         }
-      } else {
-        lockBoard = true;
-        setTimeout(() => {
-          first.slot.classList.remove("flipped", "is-active");
-          second.slot.classList.remove("flipped", "is-active");
-          flippedCards = [];
-          lockBoard = false;
-        }, 850);
-      }
-    }
+    </script>
 
-    function updateTechSheet(item) {
-      techSheetEl.innerHTML = `
-        <strong>${item.name}</strong>
-        <span class="tech-meta">${item.tag} · ${item.type}</span>
-        <div>${item.desc}</div>
-      `;
-    }
+    <style>
+        /* Fondo estilo plano técnico (Blueprint) */
+        body {
+            background-color: #071326;
+            background-image: 
+                linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(to right, rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.12) 1px, transparent 1px);
+            background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+            color: #f8fafc;
+        }
 
-    function handleWin() {
-      stopTimer();
-      const elapsed = performance.now() - startTime + penaltyMs;
-      const formatted = formatTime(elapsed);
-      const accuracy = Math.round((numPairs / attempts) * 100);
+        /* =========================================================
+           SISTEMA DE CARTAS 3D CENTRADO Y SIN SOLAPAMIENTO (Z-INDEX)
+           ========================================================= */
+        .card-slot {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            perspective: 1000px;
+            z-index: 1;
+            isolation: isolate;
+        }
 
-      document.getElementById("final-time").textContent = formatted;
-      document.getElementById("final-pairs").textContent = `${numPairs} parejas`;
-      document.getElementById("final-accuracy").textContent = `${accuracy}%`;
+        /* Eleva la carta activa en el apilamiento para evitar recortes o superposiciones durante el giro */
+        .card-slot:hover,
+        .card-slot.is-flipping,
+        .card-slot.is-flipped {
+            z-index: 20;
+        }
 
-      winModal.dataset.elapsedMs = Math.round(elapsed);
-      winModal.dataset.formatted = formatted;
-      winModal.dataset.accuracy = accuracy;
-      winModal.classList.add("open");
-      teamInput.focus();
-    }
+        .card-slot.is-matched {
+            z-index: 5;
+        }
 
-    btnPeek.addEventListener("click", () => {
-      if (peekUsed || lockBoard) return;
-      startTimer();
-      peekUsed = true;
-      btnPeek.disabled = true;
-      penaltyMs += 5000;
-      lockBoard = true;
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+            transform-origin: center center;
+            transition: transform 0.52s cubic-bezier(0.4, 0.2, 0.2, 1);
+            will-change: transform;
+        }
 
-      const allSlots = document.querySelectorAll(".card-slot:not(.matched)");
-      allSlots.forEach(s => s.classList.add("flipped", "is-active"));
+        .card-slot.is-flipped .card-inner,
+        .card-slot.is-matched .card-inner {
+            transform: rotateY(180deg);
+        }
 
-      setTimeout(() => {
-        allSlots.forEach(s => {
-          if (!flippedCards.some(fc => fc.slot === s)) {
-            s.classList.remove("flipped", "is-active");
-          }
+        .card-front,
+        .card-back {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            transform-origin: center center;
+        }
+
+        .card-back {
+            transform: rotateY(0deg);
+            z-index: 2;
+        }
+
+        .card-front {
+            transform: rotateY(180deg);
+            z-index: 1;
+        }
+
+        /* Animación de acierto sin alterar la escala ni el eje */
+        @keyframes pulseSuccess {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.85); }
+            60% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .card-slot.is-matched .card-front {
+            border-color: #10b981;
+            animation: pulseSuccess 0.65s ease-out;
+        }
+
+        /* Personalización compacta del deslizador (Range Slider) */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #f97316;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            margin-top: -5px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+            transition: transform 0.15s ease;
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #ea580c;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #1e3a68;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+
+        /* Scrollbar sutil */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1d3a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e4276;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col selection:bg-safety-500 selection:text-white">
+
+    <!-- BARRA SUPERIOR SLIM ÚNICA (~54px): TÍTULO + CONTROLES + TELEMETRÍA + ACCIONES -->
+    <header class="bg-blueprint-950/95 backdrop-blur-md border-b border-sky-500/25 sticky top-0 z-30 shrink-0">
+        <div class="w-full px-2.5 sm:px-4 py-1.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 min-h-[54px]">
+            
+            <!-- 1. Identidad Compacta -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 p-1.5 flex items-center justify-center border border-sky-300/30 shadow">
+                    <svg viewBox="0 0 40 40" class="w-full h-full text-white" fill="none" stroke="currentColor" stroke-width="2.4">
+                        <path d="M2 30 H38" stroke-linecap="round"/>
+                        <path d="M6 30 C10 14, 30 14, 34 30" />
+                        <path d="M12 10 V30 M28 10 V30" stroke-width="2.6"/>
+                        <path d="M12 12 L20 22 M28 12 L20 22" stroke-width="1.4" opacity="0.85"/>
+                    </svg>
+                </div>
+                <div class="leading-none">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
+                            Memory <span class="text-sky-400">ICCP</span>
+                        </h1>
+                        <span class="hidden xl:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-safety-500/20 text-safety-500 border border-safety-500/30 font-bold">
+                            ETSi Sevilla
+                        </span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 hidden sm:block mt-0.5">VIII Olimpiada Caminos</span>
+                </div>
+            </div>
+
+            <!-- 2. Filtro de Bloque Geográfico Compacto -->
+            <div class="flex bg-blueprint-900 p-0.5 rounded-lg border border-sky-500/25 text-[11px] font-semibold shrink-0">
+                <button id="filter-all" onclick="setCategoryFilter('all')" class="filter-btn px-2 py-1 rounded-md bg-sky-500 text-white transition">
+                    Todos (24)
+                </button>
+                <button id="filter-sevilla" onclick="setCategoryFilter('sevilla')" class="filter-btn px-2 py-1 rounded-md text-sky-300 hover:text-white transition">
+                    Andalucía (12)
+                </button>
+                <button id="filter-world" onclick="setCategoryFilter('world')" class="filter-btn px-2 py-1 rounded-md text-sky-300 hover:text-white transition">
+                    Mundo (12)
+                </button>
+            </div>
+
+            <!-- 3. Deslizador de Dificultad Ultra-Compacto (10 a 24 parejas) -->
+            <div class="flex items-center gap-2 bg-blueprint-900/90 border border-sky-500/20 rounded-lg px-2.5 py-1 flex-1 min-w-[200px] max-w-md">
+                <div class="flex flex-col leading-none shrink-0">
+                    <span id="difficulty-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                        Fácil
+                    </span>
+                </div>
+                <input type="range" id="pairs-slider" min="10" max="24" step="2" value="10" class="w-full" oninput="handleSliderChange(this.value)" title="Ajustar número de parejas (10 a 24)">
+                <div class="font-mono text-xs text-white shrink-0 text-right leading-none">
+                    <span id="pairs-count" class="text-safety-500 font-bold">10</span>p
+                    <span class="text-[10px] text-slate-400">(<span id="cards-count">20</span>)</span>
+                </div>
+            </div>
+
+            <!-- 4. Telemetría en Línea -->
+            <div class="flex items-center gap-1.5 sm:gap-2 font-mono text-xs shrink-0">
+                <div class="bg-blueprint-900 border border-sky-500/20 rounded-lg px-2 py-1 flex items-center gap-1.5" title="Tiempo transcurrido">
+                    <span class="text-[10px] text-sky-400 hidden sm:inline">T:</span>
+                    <span id="timer-display" class="font-bold text-white text-xs sm:text-sm">00:00.0</span>
+                </div>
+                <div class="bg-blueprint-900 border border-sky-500/20 rounded-lg px-2 py-1 flex items-center gap-1" title="Intentos realizados">
+                    <span class="text-[10px] text-sky-400">Int:</span>
+                    <span id="moves-display" class="font-bold text-white">0</span>
+                </div>
+                <div class="bg-blueprint-900 border border-sky-500/20 rounded-lg px-2 py-1 flex items-center gap-1" title="Parejas encontradas">
+                    <span id="matches-display" class="font-bold text-emerald-400">0/10</span>
+                </div>
+            </div>
+
+            <!-- 5. Botones de Acción Rápida -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="initGame()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-safety-500 hover:bg-safety-600 active:scale-95 text-white font-bold text-xs shadow transition" title="Reiniciar tablero">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span class="hidden md:inline">Nueva</span>
+                </button>
+
+                <button id="peek-btn" onclick="triggerPeek()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blueprint-800 hover:bg-blueprint-700 disabled:opacity-40 disabled:pointer-events-none text-sky-200 border border-sky-400/30 font-semibold text-xs transition" title="Vista rápida 2s (+5s de penalización)">
+                    <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                    <span class="hidden xl:inline">+5s</span>
+                </button>
+
+                <button onclick="openRankingModal()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blueprint-800 hover:bg-blueprint-700 text-amber-300 border border-amber-400/30 font-semibold text-xs transition" title="Ver Clasificación y Récords">
+                    <svg class="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                    </svg>
+                    <span id="ranking-count-badge" class="font-mono text-[11px] bg-amber-500/20 px-1 rounded text-amber-200">0</span>
+                </button>
+
+                <button onclick="toggleFullScreen()" id="fullscreen-btn" class="flex items-center justify-center p-1.5 rounded-lg bg-blueprint-800 hover:bg-blueprint-700 text-sky-200 border border-sky-400/30 transition" title="Pantalla Completa (Aula / Proyector)">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ÁREA DE TRABAJO PRINCIPAL (OCUPA EL RESTO DEL VIEWPORT SIN SCROLL) -->
+    <main class="w-full flex-1 min-h-0 flex flex-col lg:flex-row gap-2 p-2 sm:p-2.5 overflow-hidden">
+
+        <!-- ZONA DEL TABLERO (>82% DEL VIEWPORT) -->
+        <section id="board-wrapper" class="flex-1 min-w-0 min-h-0 relative flex items-center justify-center bg-blueprint-950/40 rounded-xl border border-sky-500/15 p-1.5 sm:p-2 overflow-hidden">
+            
+            <!-- Indicador flotante de precarga de fotos -->
+            <div id="preload-status" class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 bg-blueprint-900/95 border border-sky-400/40 rounded-full px-3 py-1 flex items-center gap-2 text-[11px] text-sky-200 shadow-lg">
+                <svg class="w-3.5 h-3.5 animate-spin text-safety-500" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+                <span>Cargando banco fotográfico...</span>
+                <span id="preload-counter" class="font-mono text-sky-400 font-bold">0%</span>
+            </div>
+
+            <!-- GRID DINÁMICO DE CARTAS -->
+            <div id="game-board" class="w-full h-full grid gap-1.5 sm:gap-2">
+                <!-- Cartas generadas por JS -->
+            </div>
+        </section>
+
+        <!-- PANEL LATERAL ESTRECHO (260px en escritorio, tira compacta abajo en móvil) -->
+        <aside class="w-full lg:w-[260px] xl:w-[280px] shrink-0 bg-blueprint-900/85 backdrop-blur-sm border border-sky-500/20 rounded-xl p-2.5 flex flex-row lg:flex-col justify-between gap-2.5 overflow-hidden">
+            
+            <!-- Ficha Técnica de la Última Obra Emparejada -->
+            <div id="tech-brief-box" class="flex-1 flex flex-row lg:flex-col gap-2.5 min-w-0">
+                <div id="tech-brief-icon" class="w-20 sm:w-28 lg:w-full h-16 sm:h-20 lg:h-36 rounded-lg bg-blueprint-950 border border-sky-400/25 flex items-center justify-center shrink-0 text-sky-400 overflow-hidden">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col justify-center min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span id="tech-brief-tag" class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold">
+                            Ficha Técnica
+                        </span>
+                        <span id="tech-brief-loc" class="text-[11px] text-slate-400 truncate">Sede ETSi Sevilla</span>
+                    </div>
+                    <h3 id="tech-brief-title" class="text-xs sm:text-sm font-bold text-white truncate mt-1">
+                        Voltea una carta para iniciar
+                    </h3>
+                    <p id="tech-brief-desc" class="text-[11px] text-slate-300 line-clamp-2 lg:line-clamp-4 leading-snug mt-0.5">
+                        Empareja cada obra de ingeniería civil. Al acertar una pareja verás aquí su tipología y datos estructurales.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Mini Top-3 Récords en Escritorio -->
+            <div class="hidden lg:flex flex-col border-t border-sky-500/20 pt-2 gap-1.5 shrink-0">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">Top Récords</span>
+                    <button onclick="openRankingModal()" class="text-[10px] text-sky-400 hover:underline">Ver todos</button>
+                </div>
+                <div id="sidebar-mini-ranking" class="flex flex-col gap-1 text-[11px]">
+                    <!-- Generado dinámicamente -->
+                </div>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <!-- MODAL DE VICTORIA Y REGISTRO EN RANKING -->
+    <div id="victory-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-blueprint-900 border-2 border-sky-400/40 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="text-center">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 mb-3 shadow-lg shadow-emerald-500/10">
+                    <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-bold">¡Inspección Completada!</span>
+                <h2 class="text-2xl font-extrabold text-white mt-1">Prueba Superada</h2>
+                <p class="text-xs text-slate-300 mt-1" id="victory-subtitle">Nivel: Estudiante ETSi (8 parejas)</p>
+            </div>
+
+            <!-- Resumen de métricas -->
+            <div class="grid grid-cols-3 gap-2 my-5 bg-blueprint-950 p-3.5 rounded-xl border border-sky-500/20 text-center">
+                <div>
+                    <span class="text-[11px] font-mono text-slate-400 block">Tiempo Final</span>
+                    <span id="final-time" class="text-lg font-mono font-bold text-safety-500">00:24.5</span>
+                </div>
+                <div>
+                    <span class="text-[11px] font-mono text-slate-400 block">Intentos</span>
+                    <span id="final-moves" class="text-lg font-mono font-bold text-white">12</span>
+                </div>
+                <div>
+                    <span class="text-[11px] font-mono text-slate-400 block">Precisión</span>
+                    <span id="final-accuracy" class="text-lg font-mono font-bold text-sky-400">67%</span>
+                </div>
+            </div>
+
+            <!-- Formulario para guardar en Ranking -->
+            <form id="save-score-form" onsubmit="saveScore(event)" class="flex flex-col gap-3">
+                <div>
+                    <label for="team-name" class="block text-xs font-semibold text-sky-200 mb-1">
+                        Nombre del Equipo o Participante (1º/2º ESO):
+                    </label>
+                    <input type="text" id="team-name" required maxlength="28" placeholder="Ej. Los Pilares del Alamillo" 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-blueprint-950 border border-sky-500/30 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-safety-500">
+                </div>
+                <div class="flex gap-2 mt-1">
+                    <button type="button" onclick="closeVictoryModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-blueprint-800 hover:bg-blueprint-700 text-slate-300 font-semibold text-sm transition">
+                        Omitir
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-safety-500 hover:bg-safety-600 text-white font-bold text-sm shadow-lg shadow-orange-500/25 transition">
+                        Guardar Récord
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE RANKING / CLASIFICACIÓN -->
+    <div id="ranking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="bg-blueprint-900 border border-sky-400/30 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl flex flex-col max-h-[88vh]">
+            <div class="flex items-center justify-between border-b border-sky-500/20 pb-3.5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-400">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white">Clasificación Olimpiada CICCP</h2>
+                        <p class="text-xs text-sky-300">Ordenado por menor tiempo y precisión</p>
+                    </div>
+                </div>
+                <button onclick="closeRankingModal()" class="p-2 rounded-lg bg-blueprint-800 hover:bg-blueprint-700 text-slate-300 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Filtro de nivel en el ranking -->
+            <div class="flex flex-wrap items-center justify-between gap-2 my-3">
+                <div class="flex items-center gap-2">
+                    <label for="ranking-level-filter" class="text-xs font-semibold text-slate-300">Filtrar categoría:</label>
+                    <select id="ranking-level-filter" onchange="renderRankingTable()" class="bg-blueprint-950 border border-sky-500/30 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none">
+                        <option value="all">Todas las categorías</option>
+                        <option value="10">10 Parejas (20 cartas - Fácil)</option>
+                        <option value="12">12 Parejas (24 cartas - Fácil+)</option>
+                        <option value="14">14 Parejas (28 cartas - Intermedio)</option>
+                        <option value="16">16 Parejas (32 cartas - Intermedio+)</option>
+                        <option value="18">18 Parejas (36 cartas - Avanzado)</option>
+                        <option value="20">20 Parejas (40 cartas - Avanzado+)</option>
+                        <option value="22">22 Parejas (44 cartas - Experto)</option>
+                        <option value="24">24 Parejas (48 cartas - Experto Nacional)</option>
+                    </select>
+                </div>
+                <button id="clear-ranking-btn" onclick="requestClearRanking()" class="text-xs text-rose-400 hover:text-rose-300 font-medium underline">
+                    Borrar historial
+                </button>
+            </div>
+
+            <!-- Confirmación inline sin usar confirm() -->
+            <div id="clear-confirm-banner" class="hidden mb-3 p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/40 flex items-center justify-between gap-2 text-xs">
+                <span class="text-rose-200">¿Seguro que deseas eliminar todos los tiempos guardados?</span>
+                <div class="flex gap-2">
+                    <button onclick="cancelClearRanking()" class="px-2.5 py-1 rounded bg-slate-800 text-slate-300">Cancelar</button>
+                    <button onclick="confirmClearRanking()" class="px-2.5 py-1 rounded bg-rose-600 text-white font-bold">Sí, borrar</button>
+                </div>
+            </div>
+
+            <!-- Tabla de resultados -->
+            <div class="overflow-y-auto flex-1 rounded-xl border border-sky-500/20 bg-blueprint-950/60">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-sky-500/20 bg-blueprint-950 text-[11px] font-mono uppercase text-sky-400">
+                            <th class="py-2.5 px-3">Pos</th>
+                            <th class="py-2.5 px-3">Equipo / Participante</th>
+                            <th class="py-2.5 px-3">Nivel</th>
+                            <th class="py-2.5 px-3">Tiempo</th>
+                            <th class="py-2.5 px-3 text-right">Intentos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-tbody" class="divide-y divide-sky-500/10 text-sm">
+                        <!-- Filas generadas dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 flex justify-end">
+                <button onclick="closeRankingModal()" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm transition">
+                    Volver al Simulador
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * BASE DE DATOS DE INGENIERÍA CIVIL (24 ESTRUCTURAS ICÓNICAS)
+         * 12 obras de Sevilla/Andalucía + 12 obras Nacionales/Internacionales
+         * Fotografías reales servidas mediante Wikimedia Commons Special:FilePath (width=600)
+         * + respaldo automático vía Wikimedia Commons Search API.
+         */
+        const BRIDGES_DATA = [
+            // --- OBRAS LOCALES DE SEVILLA Y ANDALUCÍA (12) ---
+            {
+                id: 'centenario',
+                name: 'Puente del V Centenario',
+                location: 'Sevilla (Río Guadalquivir)',
+                category: 'sevilla',
+                year: '1991 • Atirantado',
+                fact: 'Luz principal de 265 m y pilonos de 102 m de altura. Salva la dársena del puerto de Sevilla.',
+                commonsFile: 'Puente_del_Centenario_-_Sevilla_-_01.jpg',
+                wikiQuery: 'Puente del Centenario Sevilla'
+            },
+            {
+                id: 'triana',
+                name: 'Puente de Isabel II (Triana)',
+                location: 'Sevilla (Triana - Centro)',
+                category: 'sevilla',
+                year: '1852 • Arco de Fundición',
+                fact: 'Puente de hierro más antiguo conservado en España, inspirado en el desaparecido puente del Carrousel de París.',
+                commonsFile: 'Puente_de_Triana,_Sevilla.jpg',
+                wikiQuery: 'Puente de Triana Sevilla'
+            },
+            {
+                id: 'barqueta',
+                name: 'Puente de la Barqueta',
+                location: 'Sevilla (Isla de la Cartuja)',
+                category: 'sevilla',
+                year: '1992 • Arco Atirantado',
+                fact: 'Diseñado por Juan José Arenas y Marcos J. Pantaleón. Arco de acero de 168 m de luz sin apoyos intermedios en el cauce.',
+                commonsFile: 'Puente_de_la_Barqueta_(Sevilla)_01.jpg',
+                wikiQuery: 'Puente de la Barqueta Sevilla'
+            },
+            {
+                id: 'alamillo',
+                name: 'Puente del Alamillo',
+                location: 'Sevilla (Meandro San Jerónimo)',
+                category: 'sevilla',
+                year: '1992 • Atirantado Contrapesado',
+                fact: 'Pilono inclinado 58° de 142 m de altura que equilibra el tablero de 200 m de luz mediante su propio peso.',
+                commonsFile: 'Puente_del_Alamillo,_Sevilla,_España,_2015-12-06,_DD_04.JPG',
+                wikiQuery: 'Puente del Alamillo Sevilla'
+            },
+            {
+                id: 'santelmo',
+                name: 'Puente de San Telmo',
+                location: 'Sevilla (Palacio San Telmo)',
+                category: 'sevilla',
+                year: '1931 • Hormigón Armado',
+                fact: 'Obra de José Eugenio Ribera. Originalmente contaba con un tramo central basculante de acero sustituido en 1968 por un arco.',
+                commonsFile: 'Puente_de_San_Telmo_(Sevilla)_01.jpg',
+                wikiQuery: 'Puente de San Telmo Sevilla'
+            },
+            {
+                id: 'cachorro',
+                name: 'Puente del Cristo de la Expiración',
+                location: 'Sevilla (Chapina)',
+                category: 'sevilla',
+                year: '1991 • Arco Metálico y Toldos',
+                fact: 'Conocido como Puente del Cachorro. Sus características pérgolas blancas evocan el Puente de Alejandro III de París.',
+                commonsFile: 'Puente_del_Cristo_de_la_Expiración_(Sevilla)_01.jpg',
+                wikiQuery: 'Puente del Cristo de la Expiración Sevilla'
+            },
+            {
+                id: 'cartuja',
+                name: 'Pasarela de la Cartuja',
+                location: 'Sevilla (Torneo - Cartuja)',
+                category: 'sevilla',
+                year: '1991 • Viga Cajón Tensada',
+                fact: 'Diseñada por Fritz Leonhardt y Luis Viñuela. Con 238 m de largo, destaca por su extrema esbeltez estructural.',
+                commonsFile: 'Pasarela_de_la_Cartuja_(Sevilla)_01.jpg',
+                wikiQuery: 'Pasarela de la Cartuja Sevilla'
+            },
+            {
+                id: 'delicias',
+                name: 'Puente de las Delicias',
+                location: 'Sevilla (Muelle de las Delicias)',
+                category: 'sevilla',
+                year: '1990 • Puente Móvil Basculante',
+                fact: 'Doble tablero basculante para permitir el paso de grandes buques hacia el puerto interior de Sevilla.',
+                commonsFile: 'Puente_de_las_Delicias_(Sevilla)_01.jpg',
+                wikiQuery: 'Puente de las Delicias Sevilla'
+            },
+            {
+                id: 'pepa',
+                name: 'Puente de la Constitución de 1812',
+                location: 'Cádiz (Bahía de Cádiz)',
+                category: 'sevilla',
+                year: '2015 • Atirantado Gran Luz',
+                fact: 'Con 540 m de luz central y pilonos de 185 m, es el puente de mayor luz de España y uno de los mayores atirantados de Europa.',
+                commonsFile: 'Puente_de_la_Constitución_de_1812,_Cádiz.jpg',
+                wikiQuery: 'Puente de la Constitucion de 1812 Cadiz'
+            },
+            {
+                id: 'cordoba',
+                name: 'Puente Romano de Córdoba',
+                location: 'Córdoba (Río Guadalquivir)',
+                category: 'sevilla',
+                year: 'Siglo I a.C. • Sillería de Piedra',
+                fact: 'Construido sobre la Vía Augusta con 16 arcos de medio punto y 331 m de longitud, con tajamares triangulares frente a las avenidas.',
+                commonsFile: 'Puente_Romano_de_Córdoba.jpg',
+                wikiQuery: 'Puente Romano de Cordoba'
+            },
+            {
+                id: 'ronda',
+                name: 'Puente Nuevo de Ronda',
+                location: 'Ronda (Málaga - Tajo de Ronda)',
+                category: 'sevilla',
+                year: '1793 • Obra de Fábrica',
+                fact: 'Obra maestra de José Martín de Aldehuela que salva los 98 metros de profundidad de la garganta del río Guadalevín.',
+                commonsFile: 'Puente_Nuevo_de_Ronda.jpg',
+                wikiQuery: 'Puente Nuevo Ronda'
+            },
+            {
+                id: 'odiel',
+                name: 'Puente del Odiel',
+                location: 'Huelva (Ría del Odiel)',
+                category: 'sevilla',
+                year: '1993 • Viga Cajón Pretensada',
+                fact: 'Viaducto de 2.240 m de longitud sobre marismas con vano central de 165 m que conecta Huelva con Punta Umbría y Aljaraque.',
+                commonsFile: 'Puente_sobre_el_río_Odiel_(Huelva).jpg',
+                wikiQuery: 'Puente del Odiel Huelva'
+            },
+
+            // --- OBRAS INTERNACIONALES Y NACIONALES (12) ---
+            {
+                id: 'goldengate',
+                name: 'Golden Gate Bridge',
+                location: 'San Francisco (EE. UU.)',
+                category: 'world',
+                year: '1937 • Puente Colgante',
+                fact: 'Icono de la ingeniería civil con vano principal de 1.280 m y torres Art Déco de 227 m pintadas en Naranja Internacional.',
+                commonsFile: 'Golden_Gate_Bridge_as_seen_from_Battery_East.jpg',
+                wikiQuery: 'Golden Gate Bridge'
+            },
+            {
+                id: 'towerbridge',
+                name: 'Tower Bridge',
+                location: 'Londres (Reino Unido)',
+                category: 'world',
+                year: '1894 • Colgante y Basculante',
+                fact: 'Combina dos torres neogóticas de 65 m conectadas por pasarelas superiores con un tablero central levadizo.',
+                commonsFile: 'Tower_Bridge_from_Shad_Thames.jpg',
+                wikiQuery: 'Tower Bridge London'
+            },
+            {
+                id: 'brooklyn',
+                name: 'Brooklyn Bridge',
+                location: 'Nueva York (EE. UU.)',
+                category: 'world',
+                year: '1883 • Híbrido Colgante/Atirantado',
+                fact: 'Pionero en el uso de cables de acero. Sus torres de granito con arcos ojivales son un emblema sobre el East River.',
+                commonsFile: 'Brooklyn_Bridge_Manhattan.jpg',
+                wikiQuery: 'Brooklyn Bridge'
+            },
+            {
+                id: 'millau',
+                name: 'Viaducto de Millau',
+                location: 'Aveyron (Francia)',
+                category: 'world',
+                year: '2004 • Viaducto Atirantado',
+                fact: 'El puente más alto del mundo: su pila P2 alcanza los 343 m de altura sobre el valle del río Tarn.',
+                commonsFile: 'Viaduc_de_Millau_-_2014-08-29.jpg',
+                wikiQuery: 'Viaduc de Millau'
+            },
+            {
+                id: 'rande',
+                name: 'Puente de Rande',
+                location: 'Ría de Vigo (Pontevedra)',
+                category: 'world',
+                year: '1978 • Atirantado Ampliado',
+                fact: 'Salva el estrecho de Rande con 401 m de vano central. En 2017 se amplió añadiendo dos carriles exteriores sin cortar el tráfico.',
+                commonsFile: 'Puente_de_Rande_-_Vigo.jpg',
+                wikiQuery: 'Puente de Rande'
+            },
+            {
+                id: 'segovia',
+                name: 'Acueducto de Segovia',
+                location: 'Segovia (España)',
+                category: 'world',
+                year: 'Siglo II d.C. • Fábrica de Sillería',
+                fact: 'Obra maestra de la ingeniería hidráulica romana con 167 arcos de sillares de granito unidos "a hueso" (sin argamasa).',
+                commonsFile: 'Aqueduct_of_Segovia_08.jpg',
+                wikiQuery: 'Acueducto de Segovia'
+            },
+            {
+                id: 'vizcaya',
+                name: 'Puente de Vizcaya',
+                location: 'Portugalete - Getxo (Bilbao)',
+                category: 'world',
+                year: '1893 • Puente Transbordador',
+                fact: 'Primer puente transbordador del mundo y Patrimonio de la Humanidad. Diseñado por Alberto Palacio, discípulo de Gustave Eiffel.',
+                commonsFile: 'Puente_de_Vizcaya_2014.jpg',
+                wikiQuery: 'Puente de Vizcaya'
+            },
+            {
+                id: 'akashi',
+                name: 'Gran Puente de Akashi Kaikyō',
+                location: 'Kobe - Isla Awaji (Japón)',
+                category: 'world',
+                year: '1998 • Puente Colgante Sísmico',
+                fact: 'Uno de los puentes colgantes más largos del mundo (1.991 m de vano central), equipado con amortiguadores de masa sintonizada.',
+                commonsFile: 'Akashi_Bridge.JPG',
+                wikiQuery: 'Akashi Kaikyo Bridge'
+            },
+            {
+                id: 'sydney',
+                name: 'Sydney Harbour Bridge',
+                location: 'Sídney (Australia)',
+                category: 'world',
+                year: '1932 • Arco Triarticulado de Acero',
+                fact: 'Conocido como "La Percha", su arco de acero de 503 m de luz y 134 m de altura es uno de los mayores arcos metálicos del mundo.',
+                commonsFile: 'Sydney_Harbour_Bridge_from_Circular_Quay.jpg',
+                wikiQuery: 'Sydney Harbour Bridge'
+            },
+            {
+                id: 'forth',
+                name: 'Forth Bridge',
+                location: 'Edimburgo (Escocia)',
+                category: 'world',
+                year: '1890 • Celosía en Voladizo (Cantilever)',
+                fact: 'Icono histórico de la ingeniería ferroviaria en acero con dos vanos principales de 521 m y Patrimonio de la Humanidad.',
+                commonsFile: 'Forth_Bridge_2014.jpg',
+                wikiQuery: 'Forth Bridge'
+            },
+            {
+                id: 'oresund',
+                name: 'Puente de Øresund',
+                location: 'Copenhague - Malmö (Dinamarca/Suecia)',
+                category: 'world',
+                year: '2000 • Enlace Mixto Puente-Túnel',
+                fact: 'Combina un puente atirantado de 7,8 km con una isla artificial (Peberholm) y un túnel submarino de 4 km bajo el estrecho.',
+                commonsFile: 'Øresund_Bridge_from_the_air_2015-09-12.jpg',
+                wikiQuery: 'Oresund Bridge'
+            },
+            {
+                id: 'pontdugard',
+                name: 'Pont du Gard',
+                location: 'Vers-Pont-du-Gard (Francia)',
+                category: 'world',
+                year: 'Siglo I d.C. • Acueducto Romano',
+                fact: 'El puente-acueducto romano más alto conservado (48,8 m de altura), compuesto por tres niveles de arcos superpuestos.',
+                commonsFile: 'Pont_du_Gard_BLS.jpg',
+                wikiQuery: 'Pont du Gard'
+            }
+        ];
+
+        // Caché en memoria de URLs verificadas para carga instantánea
+        const resolvedImageCache = {};
+
+        function getCommonsDirectUrl(fileName, width = 600) {
+            return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileName)}?width=${width}`;
+        }
+
+        async function resolveViaWikimediaApi(query) {
+            try {
+                const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap+${encodeURIComponent(query)}&gsrnamespace=6&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*`;
+                const res = await fetch(endpoint);
+                const data = await res.json();
+                if (data && data.query && data.query.pages) {
+                    const pages = Object.values(data.query.pages);
+                    for (const p of pages) {
+                        if (p.imageinfo && p.imageinfo[0]) {
+                            return p.imageinfo[0].thumburl || p.imageinfo[0].url;
+                        }
+                    }
+                }
+            } catch (e) {
+                // Silenciar error de red y usar respaldo SVG
+            }
+            return null;
+        }
+
+        function createFallbackSvgDataUri(bridge) {
+            const safeName = (bridge ? bridge.name : 'Obra ICCP').replace(/[<>&'"]/g, '');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#0b1d3a"/>
+                        <stop offset="100%" stop-color="#1e4276"/>
+                    </linearGradient>
+                </defs>
+                <rect width="600" height="400" fill="url(#bg)"/>
+                <path d="M40 280 H560" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+                <path d="M90 280 C150 130, 450 130, 510 280" fill="none" stroke="#f97316" stroke-width="8"/>
+                <path d="M180 110 V280 M420 110 V280" stroke="#38bdf8" stroke-width="8"/>
+                <path d="M180 130 L300 220 M420 130 L300 220 M180 165 L260 220 M420 165 L340 220" stroke="#bae6fd" stroke-width="3"/>
+                <text x="300" y="335" font-family="sans-serif" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">${safeName}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        async function preloadBridgeImage(bridge) {
+            if (resolvedImageCache[bridge.id]) {
+                return resolvedImageCache[bridge.id];
+            }
+
+            const directUrl = getCommonsDirectUrl(bridge.commonsFile, 600);
+            const loadedDirect = await new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve(directUrl);
+                img.onerror = () => resolve(null);
+                img.src = directUrl;
+            });
+
+            if (loadedDirect) {
+                resolvedImageCache[bridge.id] = loadedDirect;
+                return loadedDirect;
+            }
+
+            const apiUrl = await resolveViaWikimediaApi(bridge.wikiQuery);
+            if (apiUrl) {
+                resolvedImageCache[bridge.id] = apiUrl;
+                return apiUrl;
+            }
+
+            const fallbackUri = createFallbackSvgDataUri(bridge);
+            resolvedImageCache[bridge.id] = fallbackUri;
+            return fallbackUri;
+        }
+
+        async function preloadSelectedBridges(bridgesList) {
+            const statusEl = document.getElementById('preload-status');
+            const counterEl = document.getElementById('preload-counter');
+            if (!bridgesList || bridgesList.length === 0) return;
+
+            const uncached = bridgesList.filter(b => !resolvedImageCache[b.id]);
+            if (uncached.length === 0) return;
+
+            if (statusEl) statusEl.classList.remove('hidden');
+            let completed = 0;
+
+            await Promise.all(
+                uncached.map(async (bridge) => {
+                    const url = await preloadBridgeImage(bridge);
+                    completed++;
+                    if (counterEl) {
+                        counterEl.textContent = `${Math.round((completed / uncached.length) * 100)}%`;
+                    }
+                    document.querySelectorAll(`img[data-bridge-id="${bridge.id}"]`).forEach(img => {
+                        if (img.src !== url) img.src = url;
+                    });
+                })
+            );
+
+            if (statusEl) {
+                setTimeout(() => statusEl.classList.add('hidden'), 350);
+            }
+        }
+
+        // Estado global del simulador (Dificultad inicial: 10 parejas = 20 cartas = Fácil)
+        let state = {
+            pairsCount: 10,
+            category: 'all', // 'all', 'sevilla', 'world'
+            cards: [],
+            flippedCards: [],
+            matchedPairs: 0,
+            moves: 0,
+            isLocked: false,
+            timerStarted: false,
+            startTime: 0,
+            elapsedTime: 0,
+            penaltyTime: 0,
+            timerInterval: null,
+            peekUsed: false
+        };
+
+        const STORAGE_KEY = 'olimpiada_caminos_memory_ranking_v2';
+
+        // Inicialización al cargar la ventana y recalculo responsivo al redimensionar
+        window.onload = function() {
+            seedDefaultRankingIfEmpty();
+            updateSliderUI(state.pairsCount);
+            updateRankingBadges();
+            initGame();
+            // Precarga en segundo plano de todo el catálogo de 24 puentes
+            preloadSelectedBridges(BRIDGES_DATA);
+        };
+
+        window.addEventListener('resize', () => {
+            if (state.cards.length > 0) {
+                applyOptimalGridDimensions();
+            }
         });
-        lockBoard = false;
-      }, 2500);
-    });
 
-    const STORAGE_KEY = "olimpiada_caminos_memory_ranking_v1";
+        /**
+         * Activa o desactiva el modo Pantalla Completa para proyección o tablet
+         */
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
 
-    function loadRanking() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-      } catch {
-        return [];
-      }
-    }
+        /**
+         * Rellena datos de ejemplo iniciales en el ranking para las nuevas categorías (10 a 24 parejas)
+         */
+        function seedDefaultRankingIfEmpty() {
+            const existing = localStorage.getItem(STORAGE_KEY);
+            if (!existing) {
+                const sampleScores = [
+                    { team: 'Los Pilares del Alamillo', pairs: 10, timeMs: 32400, moves: 14, date: '13/03/2026' },
+                    { team: 'Ingenieros de Triana', pairs: 12, timeMs: 41200, moves: 17, date: '13/03/2026' },
+                    { team: 'Equipo Dovelas Sevilla', pairs: 16, timeMs: 58500, moves: 23, date: '13/03/2026' },
+                    { team: 'Estructuras ETSi', pairs: 24, timeMs: 96800, moves: 34, date: '13/03/2026' }
+                ];
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleScores));
+            }
+        }
 
-    function saveRanking(records) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-    }
+        /**
+         * Cambia el filtro de categoría (Todos: 24, Andalucía: 12, Mundo: 12)
+         */
+        function setCategoryFilter(cat) {
+            state.category = cat;
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-sky-500', 'text-white');
+                btn.classList.add('text-sky-300');
+            });
+            const activeBtn = document.getElementById(`filter-${cat}`);
+            activeBtn.classList.remove('text-sky-300');
+            activeBtn.classList.add('bg-sky-500', 'text-white');
 
-    function renderRanking() {
-      const records = loadRanking();
-      rankingListEl.innerHTML = "";
+            // Ajustar máximo del deslizador según el bloque seleccionado (12 máx en bloque individual, 24 en Todos)
+            const slider = document.getElementById('pairs-slider');
+            if (cat === 'sevilla' || cat === 'world') {
+                slider.max = 12;
+                if (state.pairsCount > 12) {
+                    state.pairsCount = 12;
+                    slider.value = 12;
+                    updateSliderUI(12);
+                }
+            } else {
+                slider.max = 24;
+            }
 
-      if (records.length === 0) {
-        rankingListEl.innerHTML = `<li class="ranking-item"><span class="rank-sub">Aún no hay tiempos registrados. ¡Completa un tablero!</span></li>`;
-        return;
-      }
+            initGame();
+        }
 
-      records.sort((a, b) => {
-        if (b.pairs !== a.pairs) return b.pairs - a.pairs;
-        return a.ms - b.ms;
-      });
+        /**
+         * Actualiza la interfaz al mover el deslizador de dificultad (10 a 24 parejas)
+         */
+        function handleSliderChange(val) {
+            const pairs = parseInt(val, 10);
+            state.pairsCount = pairs;
+            updateSliderUI(pairs);
+            initGame();
+        }
 
-      records.slice(0, 15).forEach((rec, idx) => {
-        const li = document.createElement("li");
-        li.className = `ranking-item ${idx === 0 ? "top-1" : ""}`;
-        li.innerHTML = `
-          <div class="rank-left">
-            <span class="rank-team">${idx + 1}. ${escapeHtml(rec.team)}</span>
-            <span class="rank-sub">${rec.pairs} parejas · Precisión ${rec.accuracy}%</span>
-          </div>
-          <span class="rank-time">${rec.time}</span>
-        `;
-        rankingListEl.appendChild(li);
-      });
-    }
+        function updateSliderUI(pairs) {
+            document.getElementById('pairs-count').textContent = pairs;
+            document.getElementById('cards-count').textContent = pairs * 2;
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
-      }[m]));
-    }
+            const badge = document.getElementById('difficulty-badge');
+            let label = 'Fácil';
+            let colorClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30';
 
-    document.getElementById("btn-save-score").addEventListener("click", () => {
-      const teamName = teamInput.value.trim() || "Equipo Caminos ETSi";
-      const records = loadRanking();
-      records.push({
-        team: teamName,
-        pairs: numPairs,
-        ms: Number(winModal.dataset.elapsedMs),
-        time: winModal.dataset.formatted,
-        accuracy: winModal.dataset.accuracy,
-        date: new Date().toLocaleDateString("es-ES")
-      });
-      saveRanking(records);
-      renderRanking();
-      winModal.classList.remove("open");
-    });
+            if (pairs <= 12) {
+                label = 'Fácil';
+                colorClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30';
+            } else if (pairs <= 16) {
+                label = 'Intermedio';
+                colorClass = 'bg-sky-500/20 text-sky-300 border-sky-400/30';
+            } else if (pairs <= 20) {
+                label = 'Avanzado';
+                colorClass = 'bg-amber-500/20 text-amber-300 border-amber-400/30';
+            } else {
+                label = 'Experto Nacional';
+                colorClass = 'bg-rose-500/20 text-rose-300 border-rose-400/30';
+            }
 
-    document.getElementById("btn-close-modal").addEventListener("click", () => {
-      winModal.classList.remove("open");
-    });
+            badge.textContent = label;
+            badge.className = `text-[10px] font-bold px-1.5 py-0.5 rounded border ${colorClass}`;
+        }
 
-    document.getElementById("btn-clear-ranking").addEventListener("click", () => {
-      if (confirm("¿Seguro que deseas borrar todo el historial de tiempos?")) {
-        localStorage.removeItem(STORAGE_KEY);
-        renderRanking();
-      }
-    });
+        /**
+         * Inicia o reinicia una partida completa
+         */
+        function initGame() {
+            stopTimer();
+            state.flippedCards = [];
+            state.matchedPairs = 0;
+            state.moves = 0;
+            state.isLocked = false;
+            state.timerStarted = false;
+            state.elapsedTime = 0;
+            state.penaltyTime = 0;
+            state.peekUsed = false;
 
-    sliderEl.addEventListener("input", (e) => {
-      numPairs = Number(e.target.value);
-      initGame();
-    });
+            document.getElementById('timer-display').textContent = '00:00.0';
+            document.getElementById('moves-display').textContent = '0';
+            document.getElementById('matches-display').textContent = `0/${state.pairsCount}`;
+            document.getElementById('peek-btn').disabled = false;
 
-    regionSelect.addEventListener("change", (e) => {
-      regionFilter = e.target.value;
-      initGame();
-    });
+            resetTechBrief();
 
-    btnRestart.addEventListener("click", initGame);
+            let pool = [...BRIDGES_DATA];
+            if (state.category !== 'all') {
+                pool = pool.filter(b => b.category === state.category);
+            }
 
-    renderRanking();
-    initGame();
-  </script>
+            const selectedBridges = shuffleArray(pool).slice(0, state.pairsCount);
+
+            const deck = shuffleArray([...selectedBridges, ...selectedBridges]).map((bridge, index) => ({
+                uid: index,
+                bridgeId: bridge.id,
+                data: bridge,
+                isFlipped: false,
+                isMatched: false
+            }));
+
+            state.cards = deck;
+            renderBoard();
+            preloadSelectedBridges(selectedBridges);
+        }
+
+        /**
+         * Calcula dinámicamente la cuadrícula (columnas x filas) óptima según el número de cartas
+         * y la relación de aspecto real del contenedor para maximizar el tamaño de cada foto sin scroll.
+         */
+        function applyOptimalGridDimensions() {
+            const board = document.getElementById('game-board');
+            const wrapper = document.getElementById('board-wrapper');
+            const totalCards = state.cards.length;
+            if (!board || !wrapper || totalCards === 0) return;
+
+            const rect = wrapper.getBoundingClientRect();
+            const availW = Math.max(280, rect.width - 16);
+            const availH = Math.max(240, rect.height - 16);
+            const targetAspect = 1.35; // Proporción fotográfica panorámica ideal (aprox 4:3)
+
+            let bestCols = 5;
+            let bestRows = Math.ceil(totalCards / bestCols);
+            let bestScore = -Infinity;
+
+            for (let cols = 3; cols <= 10; cols++) {
+                const rows = Math.ceil(totalCards / cols);
+                const emptySlots = (cols * rows) - totalCards;
+                // Penalizar cuadrículas con muchos huecos vacíos
+                if (emptySlots > Math.floor(cols / 2)) continue;
+
+                const cellW = availW / cols;
+                const cellH = availH / rows;
+                const cellAspect = cellW / cellH;
+
+                // Área efectiva de la foto dentro de la celda manteniendo buena proporción
+                const area = cellW * cellH;
+                const aspectPenalty = Math.abs(Math.log(cellAspect / targetAspect));
+                const score = area / (1 + aspectPenalty * 1.4) - (emptySlots * 1500);
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestCols = cols;
+                    bestRows = rows;
+                }
+            }
+
+            board.style.gridTemplateColumns = `repeat(${bestCols}, minmax(0, 1fr))`;
+            board.style.gridTemplateRows = `repeat(${bestRows}, minmax(0, 1fr))`;
+        }
+
+        /**
+         * Renderiza el tablero maximizando el tamaño de cada fotografía
+         */
+        function renderBoard() {
+            const board = document.getElementById('game-board');
+            board.innerHTML = '';
+            board.className = 'w-full h-full grid gap-1.5 sm:gap-2';
+            applyOptimalGridDimensions();
+
+            const isDense = state.cards.length >= 36;
+            const titleTextClass = isDense ? 'text-[9px] sm:text-[11px]' : 'text-[10px] sm:text-xs';
+
+            state.cards.forEach((card, idx) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card-slot cursor-pointer select-none group';
+                cardEl.dataset.index = idx;
+                cardEl.onclick = () => handleCardClick(idx);
+
+                const badgeColor = card.data.category === 'sevilla' 
+                    ? 'bg-amber-500/90 text-slate-950 border-amber-300/70' 
+                    : 'bg-sky-500/90 text-slate-950 border-sky-300/70';
+                const badgeText = card.data.category === 'sevilla' ? 'AND' : 'ICCP';
+                const imgSrc = resolvedImageCache[card.data.id] || getCommonsDirectUrl(card.data.commonsFile, 600);
+
+                cardEl.innerHTML = `
+                    <div class="card-inner shadow-md">
+                        <!-- DORSO DE LA CARTA (Plano Técnico CICCP) -->
+                        <div class="card-back bg-gradient-to-br from-blueprint-800 to-blueprint-950 border border-sky-500/35 group-hover:border-sky-400/80 transition-colors flex flex-col items-center justify-center p-1">
+                            <div class="absolute top-1 left-1 w-1.5 h-1.5 border-t border-l border-sky-400/50"></div>
+                            <div class="absolute top-1 right-1 w-1.5 h-1.5 border-t border-r border-sky-400/50"></div>
+                            <div class="absolute bottom-1 left-1 w-1.5 h-1.5 border-b border-l border-sky-400/50"></div>
+                            <div class="absolute bottom-1 right-1 w-1.5 h-1.5 border-b border-r border-sky-400/50"></div>
+                            
+                            <svg class="w-6 h-6 sm:w-8 sm:h-8 text-sky-400/75 group-hover:text-sky-300 transition-colors" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M4 28 H36" stroke-linecap="round"/>
+                                <path d="M8 28 C12 15, 28 15, 32 28" />
+                                <path d="M13 12 V28 M27 12 V28" />
+                                <path d="M13 14 L20 21 M27 14 L20 21" stroke-width="1.2"/>
+                            </svg>
+                            <span class="mt-0.5 text-[9px] font-mono tracking-widest text-sky-300/70 font-bold">ICCP</span>
+                        </div>
+
+                        <!-- ANVERSO DE LA CARTA (Fotografía Real a Tamaño Máximo) -->
+                        <div class="card-front bg-blueprint-950 border border-sky-400/70">
+                            <img 
+                                src="${imgSrc}" 
+                                data-bridge-id="${card.data.id}"
+                                alt="${escapeHTML(card.data.name)}"
+                                loading="eager"
+                                decoding="async"
+                                onerror="handleImageFallback(this, '${card.data.id}')"
+                                class="w-full h-full object-cover block"
+                            />
+                            <span class="absolute top-1 right-1 text-[8px] font-mono font-extrabold px-1 py-0.2 rounded shadow border ${badgeColor}">
+                                ${badgeText}
+                            </span>
+                            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-transparent px-1.5 pt-3 pb-1 text-center">
+                                <p class="${titleTextClass} font-bold text-white leading-tight truncate drop-shadow" title="${escapeHTML(card.data.name)}">
+                                    ${escapeHTML(card.data.name)}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                board.appendChild(cardEl);
+            });
+        }
+
+        /**
+         * Manejador de respaldo por si alguna imagen individual falla al renderizar en el DOM
+         */
+        async function handleImageFallback(imgEl, bridgeId) {
+            if (imgEl.dataset.fallbackAttempted === 'true') return;
+            imgEl.dataset.fallbackAttempted = 'true';
+
+            const bridge = BRIDGES_DATA.find(b => b.id === bridgeId);
+            if (!bridge) return;
+
+            const apiUrl = await resolveViaWikimediaApi(bridge.wikiQuery);
+            if (apiUrl) {
+                resolvedImageCache[bridgeId] = apiUrl;
+                imgEl.src = apiUrl;
+            } else {
+                const svgFallback = createFallbackSvgDataUri(bridge);
+                resolvedImageCache[bridgeId] = svgFallback;
+                imgEl.src = svgFallback;
+            }
+        }
+
+        /**
+         * Lógica principal al hacer clic o tocar una carta
+         */
+        function handleCardClick(index) {
+            const card = state.cards[index];
+            if (!card || state.isLocked || card.isFlipped || card.isMatched) return;
+
+            if (!state.timerStarted) {
+                startTimer();
+            }
+
+            card.isFlipped = true;
+            state.flippedCards.push(index);
+
+            const slotEl = document.querySelector(`.card-slot[data-index="${index}"]`);
+            if (slotEl) {
+                slotEl.classList.add('is-flipping', 'is-flipped');
+                setTimeout(() => slotEl.classList.remove('is-flipping'), 540);
+            }
+
+            if (state.flippedCards.length === 2) {
+                state.moves++;
+                document.getElementById('moves-display').textContent = state.moves;
+                checkForMatch();
+            }
+        }
+
+        /**
+         * Comprueba si las dos cartas volteadas forman pareja
+         */
+        function checkForMatch() {
+            state.isLocked = true;
+            const [idx1, idx2] = state.flippedCards;
+            const card1 = state.cards[idx1];
+            const card2 = state.cards[idx2];
+
+            if (card1.bridgeId === card2.bridgeId) {
+                card1.isMatched = true;
+                card2.isMatched = true;
+                state.matchedPairs++;
+                document.getElementById('matches-display').textContent = `${state.matchedPairs}/${state.pairsCount}`;
+
+                const slot1 = document.querySelector(`.card-slot[data-index="${idx1}"]`);
+                const slot2 = document.querySelector(`.card-slot[data-index="${idx2}"]`);
+                if (slot1) slot1.classList.add('is-matched');
+                if (slot2) slot2.classList.add('is-matched');
+
+                updateTechBrief(card1.data);
+
+                state.flippedCards = [];
+                state.isLocked = false;
+
+                if (state.matchedPairs === state.pairsCount) {
+                    handleVictory();
+                }
+            } else {
+                setTimeout(() => {
+                    card1.isFlipped = false;
+                    card2.isFlipped = false;
+
+                    const slot1 = document.querySelector(`.card-slot[data-index="${idx1}"]`);
+                    const slot2 = document.querySelector(`.card-slot[data-index="${idx2}"]`);
+                    if (slot1) {
+                        slot1.classList.add('is-flipping');
+                        slot1.classList.remove('is-flipped');
+                        setTimeout(() => slot1.classList.remove('is-flipping'), 540);
+                    }
+                    if (slot2) {
+                        slot2.classList.add('is-flipping');
+                        slot2.classList.remove('is-flipped');
+                        setTimeout(() => slot2.classList.remove('is-flipping'), 540);
+                    }
+
+                    state.flippedCards = [];
+                    state.isLocked = false;
+                }, 800);
+            }
+        }
+
+        /**
+         * Inspección rápida de 2 segundos (+5s de penalización)
+         */
+        function triggerPeek() {
+            if (state.peekUsed || state.isLocked || state.matchedPairs === state.pairsCount) return;
+
+            state.peekUsed = true;
+            document.getElementById('peek-btn').disabled = true;
+
+            if (!state.timerStarted) {
+                startTimer();
+            }
+            state.penaltyTime += 5000;
+            updateTimerDisplay();
+
+            state.isLocked = true;
+            const unflippedSlots = [];
+
+            state.cards.forEach((card, idx) => {
+                if (!card.isFlipped && !card.isMatched) {
+                    const slot = document.querySelector(`.card-slot[data-index="${idx}"]`);
+                    if (slot) {
+                        slot.classList.add('is-flipped');
+                        unflippedSlots.push(slot);
+                    }
+                }
+            });
+
+            setTimeout(() => {
+                unflippedSlots.forEach(slot => slot.classList.remove('is-flipped'));
+                state.isLocked = false;
+            }, 2000);
+        }
+
+        /**
+         * Actualiza el panel lateral con los datos reales y fotografía de la obra emparejada
+         */
+        function updateTechBrief(bridge) {
+            const box = document.getElementById('tech-brief-box');
+            box.classList.add('border-emerald-400/50');
+
+            const imgSrc = resolvedImageCache[bridge.id] || getCommonsDirectUrl(bridge.commonsFile, 600);
+            const iconBox = document.getElementById('tech-brief-icon');
+            iconBox.className = 'w-20 sm:w-28 lg:w-full h-16 sm:h-20 lg:h-36 rounded-lg overflow-hidden bg-blueprint-950 border border-emerald-400/50 shrink-0';
+            iconBox.innerHTML = `<img src="${imgSrc}" alt="${escapeHTML(bridge.name)}" class="w-full h-full object-cover" />`;
+
+            document.getElementById('tech-brief-tag').textContent = bridge.year;
+            document.getElementById('tech-brief-tag').className = 'text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold';
+            document.getElementById('tech-brief-loc').textContent = bridge.location;
+            document.getElementById('tech-brief-title').textContent = bridge.name;
+            document.getElementById('tech-brief-desc').textContent = bridge.fact;
+        }
+
+        function resetTechBrief() {
+            const box = document.getElementById('tech-brief-box');
+            box.className = 'flex-1 flex flex-row lg:flex-col gap-2.5 min-w-0';
+            const iconBox = document.getElementById('tech-brief-icon');
+            iconBox.className = 'w-20 sm:w-28 lg:w-full h-16 sm:h-20 lg:h-36 rounded-lg bg-blueprint-950 border border-sky-400/25 flex items-center justify-center shrink-0 text-sky-400 overflow-hidden';
+            iconBox.innerHTML = `
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>`;
+            document.getElementById('tech-brief-tag').textContent = 'Ficha Técnica';
+            document.getElementById('tech-brief-tag').className = 'text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold';
+            document.getElementById('tech-brief-loc').textContent = 'Sede ETSi Sevilla';
+            document.getElementById('tech-brief-title').textContent = 'Voltea una carta para iniciar';
+            document.getElementById('tech-brief-desc').textContent = 'Empareja cada obra de ingeniería civil. Al acertar una pareja verás aquí su tipología y datos estructurales.';
+        }
+
+        /**
+         * Control del Cronómetro de Alta Precisión
+         */
+        function startTimer() {
+            if (state.timerStarted) return;
+            state.timerStarted = true;
+            state.startTime = performance.now();
+            state.timerInterval = setInterval(updateTimerDisplay, 50);
+        }
+
+        function stopTimer() {
+            if (state.timerInterval) {
+                clearInterval(state.timerInterval);
+                state.timerInterval = null;
+            }
+        }
+
+        function getTotalTimeMs() {
+            if (!state.timerStarted) return state.penaltyTime;
+            return (performance.now() - state.startTime) + state.penaltyTime;
+        }
+
+        function updateTimerDisplay() {
+            state.elapsedTime = getTotalTimeMs();
+            document.getElementById('timer-display').textContent = formatTime(state.elapsedTime);
+        }
+
+        function formatTime(ms) {
+            const totalSeconds = Math.max(0, ms) / 1000;
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = Math.floor(totalSeconds % 60);
+            const tenths = Math.floor((totalSeconds * 10) % 10);
+            return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${tenths}`;
+        }
+
+        /**
+         * Gestión de Victoria y Guardado en Ranking
+         */
+        function handleVictory() {
+            stopTimer();
+            const finalMs = Math.round(getTotalTimeMs());
+            state.elapsedTime = finalMs;
+            document.getElementById('timer-display').textContent = formatTime(finalMs);
+
+            const accuracy = state.moves > 0 ? Math.round((state.pairsCount / state.moves) * 100) : 100;
+            const levelText = document.getElementById('difficulty-badge').textContent;
+
+            document.getElementById('victory-subtitle').textContent = `Nivel: ${levelText} (${state.pairsCount} parejas)`;
+            document.getElementById('final-time').textContent = formatTime(finalMs);
+            document.getElementById('final-moves').textContent = state.moves;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            const modal = document.getElementById('victory-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('team-name').focus(), 100);
+        }
+
+        function closeVictoryModal() {
+            const modal = document.getElementById('victory-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveScore(event) {
+            event.preventDefault();
+            const teamInput = document.getElementById('team-name');
+            const teamName = teamInput.value.trim();
+            if (!teamName) return;
+
+            const today = new Date();
+            const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+
+            const newRecord = {
+                team: teamName,
+                pairs: state.pairsCount,
+                timeMs: Math.round(state.elapsedTime),
+                moves: state.moves,
+                date: dateStr
+            };
+
+            const records = getRankingRecords();
+            records.push(newRecord);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            updateRankingBadges();
+
+            teamInput.value = '';
+            closeVictoryModal();
+            
+            // Abrir ranking filtrado en la categoría recién jugada
+            document.getElementById('ranking-level-filter').value = String(state.pairsCount);
+            openRankingModal();
+        }
+
+        function getRankingRecords() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        /**
+         * Actualiza el contador de récords en la barra superior y el mini Top-3 del panel lateral
+         */
+        function updateRankingBadges() {
+            const records = getRankingRecords();
+            const countBadge = document.getElementById('ranking-count-badge');
+            if (countBadge) {
+                countBadge.textContent = records.length;
+            }
+
+            const miniContainer = document.getElementById('sidebar-mini-ranking');
+            if (!miniContainer) return;
+
+            const topRecords = [...records]
+                .sort((a, b) => (b.pairs - a.pairs) || (a.timeMs - b.timeMs))
+                .slice(0, 3);
+
+            if (topRecords.length === 0) {
+                miniContainer.innerHTML = `<span class="text-slate-400 text-[10px]">Sin récords aún</span>`;
+                return;
+            }
+
+            miniContainer.innerHTML = topRecords.map((rec, i) => `
+                <div class="flex items-center justify-between gap-1.5 bg-blueprint-950/80 border border-sky-500/15 rounded px-2 py-1">
+                    <div class="truncate">
+                        <span class="font-mono text-amber-400 font-bold mr-1">${i + 1}.</span>
+                        <span class="text-slate-200 font-medium">${escapeHTML(rec.team)}</span>
+                    </div>
+                    <div class="font-mono text-[10px] shrink-0 text-right">
+                        <span class="text-sky-400 mr-1">${rec.pairs}p</span>
+                        <span class="text-safety-500 font-bold">${formatTime(rec.timeMs)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openRankingModal() {
+            const modal = document.getElementById('ranking-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderRankingTable();
+        }
+
+        function closeRankingModal() {
+            const modal = document.getElementById('ranking-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            cancelClearRanking();
+        }
+
+        function renderRankingTable() {
+            const tbody = document.getElementById('ranking-tbody');
+            const filterVal = document.getElementById('ranking-level-filter').value;
+            let records = getRankingRecords();
+
+            if (filterVal !== 'all') {
+                const targetPairs = parseInt(filterVal, 10);
+                records = records.filter(r => r.pairs === targetPairs);
+            }
+
+            records.sort((a, b) => (a.timeMs - b.timeMs) || (a.moves - b.moves));
+
+            if (records.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 px-4 text-center text-slate-400 text-xs">
+                            No hay tiempos registrados en esta categoría todavía.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = records.map((rec, index) => {
+                const pos = index + 1;
+                let medal = `<span class="font-mono text-slate-400">${pos}º</span>`;
+                if (pos === 1) medal = `<span class="font-mono font-bold text-amber-400">1º 🏆</span>`;
+                else if (pos === 2) medal = `<span class="font-mono font-bold text-slate-300">2º 🥈</span>`;
+                else if (pos === 3) medal = `<span class="font-mono font-bold text-amber-600">3º 🥉</span>`;
+
+                return `
+                    <tr class="hover:bg-sky-500/5 transition">
+                        <td class="py-2.5 px-3 whitespace-nowrap">${medal}</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">
+                            ${escapeHTML(rec.team)}
+                            <span class="block text-[10px] font-normal text-slate-400">${escapeHTML(rec.date || '')}</span>
+                        </td>
+                        <td class="py-2.5 px-3 font-mono text-xs text-sky-300">${rec.pairs} parejas</td>
+                        <td class="py-2.5 px-3 font-mono font-bold text-safety-500">${formatTime(rec.timeMs)}</td>
+                        <td class="py-2.5 px-3 font-mono text-right text-slate-300">${rec.moves}</td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function requestClearRanking() {
+            document.getElementById('clear-confirm-banner').classList.remove('hidden');
+        }
+
+        function cancelClearRanking() {
+            document.getElementById('clear-confirm-banner').classList.add('hidden');
+        }
+
+        function confirmClearRanking() {
+            localStorage.removeItem(STORAGE_KEY);
+            cancelClearRanking();
+            updateRankingBadges();
+            renderRankingTable();
+        }
+
+        /**
+         * Utilidades
+         */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+    </script>
 </body>
 </html>
