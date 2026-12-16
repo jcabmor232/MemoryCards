@@ -56,7 +56,9 @@
            ========================================================= */
         .card-slot {
             position: relative;
-            aspect-ratio: 4 / 3;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
             perspective: 1000px;
             z-index: 1;
             isolation: isolate;
@@ -80,7 +82,7 @@
             transform-style: preserve-3d;
             -webkit-transform-style: preserve-3d;
             transform-origin: center center;
-            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transition: transform 0.52s cubic-bezier(0.4, 0.2, 0.2, 1);
             will-change: transform;
         }
 
@@ -97,7 +99,7 @@
             height: 100%;
             backface-visibility: hidden;
             -webkit-backface-visibility: hidden;
-            border-radius: 0.75rem;
+            border-radius: 0.5rem;
             overflow: hidden;
             transform-origin: center center;
         }
@@ -115,7 +117,7 @@
         /* Animación de acierto sin alterar la escala ni el eje */
         @keyframes pulseSuccess {
             0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.85); }
-            60% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            60% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
             100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
         }
 
@@ -124,7 +126,7 @@
             animation: pulseSuccess 0.65s ease-out;
         }
 
-        /* Personalización del deslizador (Range Slider) */
+        /* Personalización compacta del deslizador (Range Slider) */
         input[type=range] {
             -webkit-appearance: none;
             background: transparent;
@@ -132,14 +134,14 @@
 
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            height: 22px;
-            width: 22px;
+            height: 16px;
+            width: 16px;
             border-radius: 50%;
             background: #f97316;
-            border: 3px solid #ffffff;
+            border: 2px solid #ffffff;
             cursor: pointer;
-            margin-top: -7px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            margin-top: -5px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
             transition: transform 0.15s ease;
         }
 
@@ -150,17 +152,17 @@
 
         input[type=range]::-webkit-slider-runnable-track {
             width: 100%;
-            height: 8px;
+            height: 6px;
             cursor: pointer;
             background: #1e3a68;
             border-radius: 999px;
-            border: 1px solid rgba(56, 189, 248, 0.3);
+            border: 1px solid rgba(56, 189, 248, 0.35);
         }
 
         /* Scrollbar sutil */
         ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+            width: 5px;
+            height: 5px;
         }
         ::-webkit-scrollbar-track {
             background: #0b1d3a;
@@ -171,191 +173,172 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-safety-500 selection:text-white">
+<body class="h-screen overflow-hidden flex flex-col selection:bg-safety-500 selection:text-white">
 
-    <!-- CABECERA INSTITUCIONAL / OLIMPIADA CICCP -->
-    <header class="bg-blueprint-950/90 backdrop-blur-md border-b border-sky-500/20 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <!-- Emblema SVG Ingeniería de Caminos -->
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 p-2 flex items-center justify-center shadow-lg shadow-sky-500/20 border border-sky-300/30">
-                    <svg viewBox="0 0 40 40" class="w-full h-full text-white" fill="none" stroke="currentColor" stroke-width="2.2">
+    <!-- BARRA SUPERIOR SLIM ÚNICA (~54px): TÍTULO + CONTROLES + TELEMETRÍA + ACCIONES -->
+    <header class="bg-blueprint-950/95 backdrop-blur-md border-b border-sky-500/25 sticky top-0 z-30 shrink-0">
+        <div class="w-full px-2.5 sm:px-4 py-1.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 min-h-[54px]">
+            
+            <!-- 1. Identidad Compacta -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 p-1.5 flex items-center justify-center border border-sky-300/30 shadow">
+                    <svg viewBox="0 0 40 40" class="w-full h-full text-white" fill="none" stroke="currentColor" stroke-width="2.4">
                         <path d="M2 30 H38" stroke-linecap="round"/>
                         <path d="M6 30 C10 14, 30 14, 34 30" />
-                        <path d="M12 10 V30 M28 10 V30" stroke-width="2.5"/>
-                        <path d="M12 12 L20 22 M12 16 L24 22 M28 12 L20 22 M28 16 L16 22" stroke-width="1.2" opacity="0.8"/>
+                        <path d="M12 10 V30 M28 10 V30" stroke-width="2.6"/>
+                        <path d="M12 12 L20 22 M28 12 L20 22" stroke-width="1.4" opacity="0.85"/>
                     </svg>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-safety-500/20 text-safety-500 border border-safety-500/30 font-bold">
-                            Prueba Sorpresa • Entrenamiento
+                <div class="leading-none">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
+                            Memory <span class="text-sky-400">ICCP</span>
+                        </h1>
+                        <span class="hidden xl:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-safety-500/20 text-safety-500 border border-safety-500/30 font-bold">
+                            ETSi Sevilla
                         </span>
-                        <span class="hidden sm:inline-block text-xs text-sky-300/80 font-mono">Sede ETSi Sevilla</span>
                     </div>
-                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
-                        Olimpiada de Caminos: <span class="text-sky-400">Agudeza Visual</span>
-                    </h1>
+                    <span class="text-[10px] text-slate-400 hidden sm:block mt-0.5">VIII Olimpiada Caminos</span>
                 </div>
             </div>
 
-            <!-- Botón de Ranking Rápido en móvil / escritorio -->
-            <div class="flex items-center gap-2">
-                <button onclick="openRankingModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blueprint-800 hover:bg-blueprint-700 text-sky-200 border border-sky-400/25 text-sm font-semibold transition shadow-sm">
-                    <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+            <!-- 2. Filtro de Bloque Geográfico Compacto -->
+            <div class="flex bg-blueprint-900 p-0.5 rounded-lg border border-sky-500/25 text-[11px] font-semibold shrink-0">
+                <button id="filter-all" onclick="setCategoryFilter('all')" class="filter-btn px-2 py-1 rounded-md bg-sky-500 text-white transition">
+                    Todos (24)
+                </button>
+                <button id="filter-sevilla" onclick="setCategoryFilter('sevilla')" class="filter-btn px-2 py-1 rounded-md text-sky-300 hover:text-white transition">
+                    Andalucía (12)
+                </button>
+                <button id="filter-world" onclick="setCategoryFilter('world')" class="filter-btn px-2 py-1 rounded-md text-sky-300 hover:text-white transition">
+                    Mundo (12)
+                </button>
+            </div>
+
+            <!-- 3. Deslizador de Dificultad Ultra-Compacto (10 a 24 parejas) -->
+            <div class="flex items-center gap-2 bg-blueprint-900/90 border border-sky-500/20 rounded-lg px-2.5 py-1 flex-1 min-w-[200px] max-w-md">
+                <div class="flex flex-col leading-none shrink-0">
+                    <span id="difficulty-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                        Fácil
+                    </span>
+                </div>
+                <input type="range" id="pairs-slider" min="10" max="24" step="2" value="10" class="w-full" oninput="handleSliderChange(this.value)" title="Ajustar número de parejas (10 a 24)">
+                <div class="font-mono text-xs text-white shrink-0 text-right leading-none">
+                    <span id="pairs-count" class="text-safety-500 font-bold">10</span>p
+                    <span class="text-[10px] text-slate-400">(<span id="cards-count">20</span>)</span>
+                </div>
+            </div>
+
+            <!-- 4. Telemetría en Línea -->
+            <div class="flex items-center gap-1.5 sm:gap-2 font-mono text-xs shrink-0">
+                <div class="bg-blueprint-900 border border-sky-500/20 rounded-lg px-2 py-1 flex items-center gap-1.5" title="Tiempo transcurrido">
+                    <span class="text-[10px] text-sky-400 hidden sm:inline">T:</span>
+                    <span id="timer-display" class="font-bold text-white text-xs sm:text-sm">00:00.0</span>
+                </div>
+                <div class="bg-blueprint-900 border border-sky-500/20 rounded-lg px-2 py-1 flex items-center gap-1" title="Intentos realizados">
+                    <span class="text-[10px] text-sky-400">Int:</span>
+                    <span id="moves-display" class="font-bold text-white">0</span>
+                </div>
+                <div class="bg-blueprint-900 border border-sky-500/20 rounded-lg px-2 py-1 flex items-center gap-1" title="Parejas encontradas">
+                    <span id="matches-display" class="font-bold text-emerald-400">0/10</span>
+                </div>
+            </div>
+
+            <!-- 5. Botones de Acción Rápida -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="initGame()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-safety-500 hover:bg-safety-600 active:scale-95 text-white font-bold text-xs shadow transition" title="Reiniciar tablero">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span class="hidden md:inline">Nueva</span>
+                </button>
+
+                <button id="peek-btn" onclick="triggerPeek()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blueprint-800 hover:bg-blueprint-700 disabled:opacity-40 disabled:pointer-events-none text-sky-200 border border-sky-400/30 font-semibold text-xs transition" title="Vista rápida 2s (+5s de penalización)">
+                    <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                    <span class="hidden xl:inline">+5s</span>
+                </button>
+
+                <button onclick="openRankingModal()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blueprint-800 hover:bg-blueprint-700 text-amber-300 border border-amber-400/30 font-semibold text-xs transition" title="Ver Clasificación y Récords">
+                    <svg class="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                     </svg>
-                    <span>Clasificación</span>
+                    <span id="ranking-count-badge" class="font-mono text-[11px] bg-amber-500/20 px-1 rounded text-amber-200">0</span>
+                </button>
+
+                <button onclick="toggleFullScreen()" id="fullscreen-btn" class="flex items-center justify-center p-1.5 rounded-lg bg-blueprint-800 hover:bg-blueprint-700 text-sky-200 border border-sky-400/30 transition" title="Pantalla Completa (Aula / Proyector)">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 flex flex-col gap-5">
+    <!-- ÁREA DE TRABAJO PRINCIPAL (OCUPA EL RESTO DEL VIEWPORT SIN SCROLL) -->
+    <main class="w-full flex-1 min-h-0 flex flex-col lg:flex-row gap-2 p-2 sm:p-2.5 overflow-hidden">
 
-        <!-- PANEL DE CONTROL Y TELEMETRÍA -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- ZONA DEL TABLERO (>82% DEL VIEWPORT) -->
+        <section id="board-wrapper" class="flex-1 min-w-0 min-h-0 relative flex items-center justify-center bg-blueprint-950/40 rounded-xl border border-sky-500/15 p-1.5 sm:p-2 overflow-hidden">
             
-            <!-- Configuración de la Prueba (Izquierda - 7 cols) -->
-            <div class="lg:col-span-7 bg-blueprint-900/85 backdrop-blur-sm border border-sky-500/25 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sky-500/15 pb-3">
-                    <div>
-                        <h2 class="text-sm font-bold uppercase tracking-wider text-sky-300 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-safety-500 animate-pulse"></span>
-                            Configuración del Simulador
-                        </h2>
-                    </div>
-                    <!-- Filtro de Obras -->
-                    <div class="flex bg-blueprint-950 p-1 rounded-xl border border-sky-500/20 text-xs font-semibold">
-                        <button id="filter-all" onclick="setCategoryFilter('all')" class="filter-btn px-3 py-1.5 rounded-lg bg-sky-500 text-white transition">
-                            Todos (16)
-                        </button>
-                        <button id="filter-sevilla" onclick="setCategoryFilter('sevilla')" class="filter-btn px-3 py-1.5 rounded-lg text-sky-300 hover:text-white transition">
-                            Sevilla (8)
-                        </button>
-                        <button id="filter-world" onclick="setCategoryFilter('world')" class="filter-btn px-3 py-1.5 rounded-lg text-sky-300 hover:text-white transition">
-                            Mundo/Esp (8)
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Deslizador de Dificultad -->
-                <div class="flex flex-col gap-2">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <label for="pairs-slider" class="text-sm font-medium text-slate-200">
-                            Escala de Dificultad: 
-                            <span id="difficulty-badge" class="ml-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
-                                Estudiante ETSi
-                            </span>
-                        </label>
-                        <div class="font-mono text-sm text-white bg-blueprint-950 px-3 py-1 rounded-lg border border-sky-500/20">
-                            <span id="pairs-count" class="text-safety-500 font-bold">8</span> parejas 
-                            <span class="text-slate-400 text-xs">(<span id="cards-count">16</span> cartas)</span>
-                        </div>
-                    </div>
-                    
-                    <div class="py-1">
-                        <input type="range" id="pairs-slider" min="4" max="16" step="2" value="8" class="w-full" oninput="handleSliderChange(this.value)">
-                        <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1 px-0.5">
-                            <span>4p (Fácil)</span>
-                            <span>6p</span>
-                            <span>8p</span>
-                            <span>10p</span>
-                            <span>12p</span>
-                            <span>14p</span>
-                            <span>16p (Experto)</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Botones de Acción -->
-                <div class="flex flex-wrap items-center gap-2.5 pt-1">
-                    <button onclick="initGame()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-safety-500 hover:bg-safety-600 active:scale-95 text-white font-bold text-sm shadow-lg shadow-orange-500/25 transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                        <span>Nueva Prueba</span>
-                    </button>
-
-                    <button id="peek-btn" onclick="triggerPeek()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blueprint-800 hover:bg-blueprint-700 disabled:opacity-40 disabled:pointer-events-none text-sky-200 border border-sky-400/30 font-semibold text-sm transition" title="Muestra todas las cartas 2 segundos (+5s de penalización)">
-                        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                        </svg>
-                        <span>Inspección (+5s)</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Telemetría y Ficha Técnica en Vivo (Derecha - 5 cols) -->
-            <div class="lg:col-span-5 bg-blueprint-900/85 backdrop-blur-sm border border-sky-500/25 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between gap-3">
-                <!-- Marcadores numéricos -->
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div class="bg-blueprint-950/90 border border-sky-500/20 rounded-xl p-3 text-center">
-                        <span class="block text-[11px] font-mono uppercase text-sky-400">Cronómetro</span>
-                        <span id="timer-display" class="text-xl sm:text-2xl font-mono font-bold text-white tracking-tight">00:00.0</span>
-                    </div>
-                    <div class="bg-blueprint-950/90 border border-sky-500/20 rounded-xl p-3 text-center">
-                        <span class="block text-[11px] font-mono uppercase text-sky-400">Intentos</span>
-                        <span id="moves-display" class="text-xl sm:text-2xl font-mono font-bold text-white">0</span>
-                    </div>
-                    <div class="bg-blueprint-950/90 border border-sky-500/20 rounded-xl p-3 text-center">
-                        <span class="block text-[11px] font-mono uppercase text-sky-400">Progreso</span>
-                        <span id="matches-display" class="text-xl sm:text-2xl font-mono font-bold text-emerald-400">0/8</span>
-                    </div>
-                </div>
-
-                <!-- Visor de Ficha Técnica de Ingeniería -->
-                <div id="tech-brief-box" class="bg-blueprint-950/70 border border-sky-400/25 rounded-xl p-3 flex items-center gap-3 min-h-[84px] transition-all">
-                    <div id="tech-brief-icon" class="w-12 h-12 rounded-lg bg-sky-500/10 border border-sky-400/20 flex items-center justify-center shrink-0 text-sky-400">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                    </div>
-                    <div class="overflow-hidden">
-                        <div class="flex items-center gap-2">
-                            <span id="tech-brief-tag" class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold">
-                                Instrucciones
-                            </span>
-                            <span id="tech-brief-loc" class="text-xs text-slate-400 truncate">Listo para iniciar</span>
-                        </div>
-                        <h3 id="tech-brief-title" class="text-sm font-bold text-white truncate mt-0.5">
-                            Voltea una carta para activar el cronómetro
-                        </h3>
-                        <p id="tech-brief-desc" class="text-xs text-slate-300 line-clamp-2 leading-snug mt-0.5">
-                            Empareja cada obra de ingeniería civil en el menor tiempo y con el menor número de fallos posible.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- BARRA DE ESTADO DE PRECARGA DE FOTOGRAFÍAS -->
-        <div id="preload-status" class="hidden max-w-3xl mx-auto w-full bg-blueprint-900/90 border border-sky-500/30 rounded-xl px-4 py-2 flex items-center justify-between gap-3 text-xs text-sky-200">
-            <div class="flex items-center gap-2">
-                <svg class="w-4 h-4 animate-spin text-safety-500" fill="none" viewBox="0 0 24 24">
+            <!-- Indicador flotante de precarga de fotos -->
+            <div id="preload-status" class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 bg-blueprint-900/95 border border-sky-400/40 rounded-full px-3 py-1 flex items-center gap-2 text-[11px] text-sky-200 shadow-lg">
+                <svg class="w-3.5 h-3.5 animate-spin text-safety-500" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                 </svg>
-                <span>Cargando banco fotográfico de Wikimedia Commons...</span>
+                <span>Cargando banco fotográfico...</span>
+                <span id="preload-counter" class="font-mono text-sky-400 font-bold">0%</span>
             </div>
-            <span id="preload-counter" class="font-mono text-sky-400 font-bold">0%</span>
-        </div>
 
-        <!-- TABLERO DE CARTAS (GRID DINÁMICO) -->
-        <section class="flex-1 flex items-center justify-center py-1">
-            <div id="game-board" class="w-full grid gap-3 sm:gap-4 transition-all duration-300">
-                <!-- Las cartas se generan dinámicamente desde JS -->
+            <!-- GRID DINÁMICO DE CARTAS -->
+            <div id="game-board" class="w-full h-full grid gap-1.5 sm:gap-2">
+                <!-- Cartas generadas por JS -->
             </div>
         </section>
 
-    </main>
+        <!-- PANEL LATERAL ESTRECHO (260px en escritorio, tira compacta abajo en móvil) -->
+        <aside class="w-full lg:w-[260px] xl:w-[280px] shrink-0 bg-blueprint-900/85 backdrop-blur-sm border border-sky-500/20 rounded-xl p-2.5 flex flex-row lg:flex-col justify-between gap-2.5 overflow-hidden">
+            
+            <!-- Ficha Técnica de la Última Obra Emparejada -->
+            <div id="tech-brief-box" class="flex-1 flex flex-row lg:flex-col gap-2.5 min-w-0">
+                <div id="tech-brief-icon" class="w-20 sm:w-28 lg:w-full h-16 sm:h-20 lg:h-36 rounded-lg bg-blueprint-950 border border-sky-400/25 flex items-center justify-center shrink-0 text-sky-400 overflow-hidden">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col justify-center min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span id="tech-brief-tag" class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold">
+                            Ficha Técnica
+                        </span>
+                        <span id="tech-brief-loc" class="text-[11px] text-slate-400 truncate">Sede ETSi Sevilla</span>
+                    </div>
+                    <h3 id="tech-brief-title" class="text-xs sm:text-sm font-bold text-white truncate mt-1">
+                        Voltea una carta para iniciar
+                    </h3>
+                    <p id="tech-brief-desc" class="text-[11px] text-slate-300 line-clamp-2 lg:line-clamp-4 leading-snug mt-0.5">
+                        Empareja cada obra de ingeniería civil. Al acertar una pareja verás aquí su tipología y datos estructurales.
+                    </p>
+                </div>
+            </div>
 
-    <!-- PIE DE PÁGINA -->
-    <footer class="bg-blueprint-950/80 border-t border-sky-500/15 py-3 px-4 text-center text-xs text-slate-400">
-        <p>Simulador de entrenamiento para la <strong class="text-sky-300">VIII Olimpiada Nacional de Ingeniería de Caminos, Canales y Puertos</strong> • E.T.S. de Ingeniería (Universidad de Sevilla)</p>
-    </footer>
+            <!-- Mini Top-3 Récords en Escritorio -->
+            <div class="hidden lg:flex flex-col border-t border-sky-500/20 pt-2 gap-1.5 shrink-0">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">Top Récords</span>
+                    <button onclick="openRankingModal()" class="text-[10px] text-sky-400 hover:underline">Ver todos</button>
+                </div>
+                <div id="sidebar-mini-ranking" class="flex flex-col gap-1 text-[11px]">
+                    <!-- Generado dinámicamente -->
+                </div>
+            </div>
+
+        </aside>
+
+    </main>
 
     <!-- MODAL DE VICTORIA Y REGISTRO EN RANKING -->
     <div id="victory-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
@@ -436,13 +419,14 @@
                     <label for="ranking-level-filter" class="text-xs font-semibold text-slate-300">Filtrar categoría:</label>
                     <select id="ranking-level-filter" onchange="renderRankingTable()" class="bg-blueprint-950 border border-sky-500/30 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none">
                         <option value="all">Todas las categorías</option>
-                        <option value="4">4 Parejas (8 cartas)</option>
-                        <option value="6">6 Parejas (12 cartas)</option>
-                        <option value="8">8 Parejas (16 cartas)</option>
-                        <option value="10">10 Parejas (20 cartas)</option>
-                        <option value="12">12 Parejas (24 cartas)</option>
-                        <option value="14">14 Parejas (28 cartas)</option>
-                        <option value="16">16 Parejas (32 cartas)</option>
+                        <option value="10">10 Parejas (20 cartas - Fácil)</option>
+                        <option value="12">12 Parejas (24 cartas - Fácil+)</option>
+                        <option value="14">14 Parejas (28 cartas - Intermedio)</option>
+                        <option value="16">16 Parejas (32 cartas - Intermedio+)</option>
+                        <option value="18">18 Parejas (36 cartas - Avanzado)</option>
+                        <option value="20">20 Parejas (40 cartas - Avanzado+)</option>
+                        <option value="22">22 Parejas (44 cartas - Experto)</option>
+                        <option value="24">24 Parejas (48 cartas - Experto Nacional)</option>
                     </select>
                 </div>
                 <button id="clear-ranking-btn" onclick="requestClearRanking()" class="text-xs text-rose-400 hover:text-rose-300 font-medium underline">
@@ -487,12 +471,13 @@
 
     <script>
         /**
-         * BASE DE DATOS DE INGENIERÍA CIVIL (16 ESTRUCTURAS ICÓNICAS)
-         * Fotografías reales en alta resolución servidas mediante Wikimedia Commons Special:FilePath (width=600)
-         * + resolución dinámica vía Wikimedia Commons API si se requiere verificación adicional.
+         * BASE DE DATOS DE INGENIERÍA CIVIL (24 ESTRUCTURAS ICÓNICAS)
+         * 12 obras de Sevilla/Andalucía + 12 obras Nacionales/Internacionales
+         * Fotografías reales servidas mediante Wikimedia Commons Special:FilePath (width=600)
+         * + respaldo automático vía Wikimedia Commons Search API.
          */
         const BRIDGES_DATA = [
-            // --- OBRAS LOCALES DE SEVILLA (8) ---
+            // --- OBRAS LOCALES DE SEVILLA Y ANDALUCÍA (12) ---
             {
                 id: 'centenario',
                 name: 'Puente del V Centenario',
@@ -573,8 +558,48 @@
                 commonsFile: 'Puente_de_las_Delicias_(Sevilla)_01.jpg',
                 wikiQuery: 'Puente de las Delicias Sevilla'
             },
+            {
+                id: 'pepa',
+                name: 'Puente de la Constitución de 1812',
+                location: 'Cádiz (Bahía de Cádiz)',
+                category: 'sevilla',
+                year: '2015 • Atirantado Gran Luz',
+                fact: 'Con 540 m de luz central y pilonos de 185 m, es el puente de mayor luz de España y uno de los mayores atirantados de Europa.',
+                commonsFile: 'Puente_de_la_Constitución_de_1812,_Cádiz.jpg',
+                wikiQuery: 'Puente de la Constitucion de 1812 Cadiz'
+            },
+            {
+                id: 'cordoba',
+                name: 'Puente Romano de Córdoba',
+                location: 'Córdoba (Río Guadalquivir)',
+                category: 'sevilla',
+                year: 'Siglo I a.C. • Sillería de Piedra',
+                fact: 'Construido sobre la Vía Augusta con 16 arcos de medio punto y 331 m de longitud, con tajamares triangulares frente a las avenidas.',
+                commonsFile: 'Puente_Romano_de_Córdoba.jpg',
+                wikiQuery: 'Puente Romano de Cordoba'
+            },
+            {
+                id: 'ronda',
+                name: 'Puente Nuevo de Ronda',
+                location: 'Ronda (Málaga - Tajo de Ronda)',
+                category: 'sevilla',
+                year: '1793 • Obra de Fábrica',
+                fact: 'Obra maestra de José Martín de Aldehuela que salva los 98 metros de profundidad de la garganta del río Guadalevín.',
+                commonsFile: 'Puente_Nuevo_de_Ronda.jpg',
+                wikiQuery: 'Puente Nuevo Ronda'
+            },
+            {
+                id: 'odiel',
+                name: 'Puente del Odiel',
+                location: 'Huelva (Ría del Odiel)',
+                category: 'sevilla',
+                year: '1993 • Viga Cajón Pretensada',
+                fact: 'Viaducto de 2.240 m de longitud sobre marismas con vano central de 165 m que conecta Huelva con Punta Umbría y Aljaraque.',
+                commonsFile: 'Puente_sobre_el_río_Odiel_(Huelva).jpg',
+                wikiQuery: 'Puente del Odiel Huelva'
+            },
 
-            // --- OBRAS INTERNACIONALES Y NACIONALES (8) ---
+            // --- OBRAS INTERNACIONALES Y NACIONALES (12) ---
             {
                 id: 'goldengate',
                 name: 'Golden Gate Bridge',
@@ -654,112 +679,155 @@
                 fact: 'Uno de los puentes colgantes más largos del mundo (1.991 m de vano central), equipado con amortiguadores de masa sintonizada.',
                 commonsFile: 'Akashi_Bridge.JPG',
                 wikiQuery: 'Akashi Kaikyo Bridge'
+            },
+            {
+                id: 'sydney',
+                name: 'Sydney Harbour Bridge',
+                location: 'Sídney (Australia)',
+                category: 'world',
+                year: '1932 • Arco Triarticulado de Acero',
+                fact: 'Conocido como "La Percha", su arco de acero de 503 m de luz y 134 m de altura es uno de los mayores arcos metálicos del mundo.',
+                commonsFile: 'Sydney_Harbour_Bridge_from_Circular_Quay.jpg',
+                wikiQuery: 'Sydney Harbour Bridge'
+            },
+            {
+                id: 'forth',
+                name: 'Forth Bridge',
+                location: 'Edimburgo (Escocia)',
+                category: 'world',
+                year: '1890 • Celosía en Voladizo (Cantilever)',
+                fact: 'Icono histórico de la ingeniería ferroviaria en acero con dos vanos principales de 521 m y Patrimonio de la Humanidad.',
+                commonsFile: 'Forth_Bridge_2014.jpg',
+                wikiQuery: 'Forth Bridge'
+            },
+            {
+                id: 'oresund',
+                name: 'Puente de Øresund',
+                location: 'Copenhague - Malmö (Dinamarca/Suecia)',
+                category: 'world',
+                year: '2000 • Enlace Mixto Puente-Túnel',
+                fact: 'Combina un puente atirantado de 7,8 km con una isla artificial (Peberholm) y un túnel submarino de 4 km bajo el estrecho.',
+                commonsFile: 'Øresund_Bridge_from_the_air_2015-09-12.jpg',
+                wikiQuery: 'Oresund Bridge'
+            },
+            {
+                id: 'pontdugard',
+                name: 'Pont du Gard',
+                location: 'Vers-Pont-du-Gard (Francia)',
+                category: 'world',
+                year: 'Siglo I d.C. • Acueducto Romano',
+                fact: 'El puente-acueducto romano más alto conservado (48,8 m de altura), compuesto por tres niveles de arcos superpuestos.',
+                commonsFile: 'Pont_du_Gard_BLS.jpg',
+                wikiQuery: 'Pont du Gard'
             }
         ];
 
         // Caché en memoria de URLs verificadas para carga instantánea
         const resolvedImageCache = {};
 
-        /**
-         * Construye la URL directa de Wikimedia Commons Special:FilePath con width=600
-         */
-        function getCommonsDirectUrl(filename, width = 600) {
-            return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}?width=${width}`;
+        function getCommonsDirectUrl(fileName, width = 600) {
+            return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileName)}?width=${width}`;
         }
 
-        /**
-         * Consulta dinámica a la API de Wikimedia Commons como respaldo automático
-         * si algún nombre de archivo directo no estuviera disponible.
-         */
-        async function fetchCommonsFallbackUrl(query) {
+        async function resolveViaWikimediaApi(query) {
             try {
-                const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query + ' filetype:bitmap')}&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*`;
+                const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap+${encodeURIComponent(query)}&gsrnamespace=6&gsrlimit=3&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*`;
                 const res = await fetch(endpoint);
                 const data = await res.json();
                 if (data && data.query && data.query.pages) {
                     const pages = Object.values(data.query.pages);
-                    if (pages[0] && pages[0].imageinfo && pages[0].imageinfo[0]) {
-                        return pages[0].imageinfo[0].thumburl || pages[0].imageinfo[0].url;
+                    for (const p of pages) {
+                        if (p.imageinfo && p.imageinfo[0]) {
+                            return p.imageinfo[0].thumburl || p.imageinfo[0].url;
+                        }
                     }
                 }
-            } catch (err) {
-                console.warn('Error consultando API de Wikimedia Commons:', err);
+            } catch (e) {
+                // Silenciar error de red y usar respaldo SVG
             }
             return null;
         }
 
-        /**
-         * Precarga una imagen y si falla el archivo directo, intenta recuperarla vía API de Wikimedia Commons
-         */
-        function preloadBridgeImage(bridge) {
-            if (resolvedImageCache[bridge.id]) {
-                return Promise.resolve(resolvedImageCache[bridge.id]);
-            }
-
-            return new Promise((resolve) => {
-                const primaryUrl = getCommonsDirectUrl(bridge.commonsFile, 600);
-                const img = new Image();
-                img.onload = () => {
-                    resolvedImageCache[bridge.id] = primaryUrl;
-                    resolve(primaryUrl);
-                };
-                img.onerror = async () => {
-                    const apiUrl = await fetchCommonsFallbackUrl(bridge.wikiQuery);
-                    if (apiUrl) {
-                        resolvedImageCache[bridge.id] = apiUrl;
-                        resolve(apiUrl);
-                    } else {
-                        // Fallback visual técnico elegante solo en caso extremo sin conexión
-                        const fallbackSvg = `data:image/svg+xml;utf8,${encodeURIComponent(
-                            `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
-                                <rect width="600" height="450" fill="#0b1d3a"/>
-                                <path d="M40 330 H560 M100 330 Q300 130 500 330" stroke="#38bdf8" stroke-width="8" fill="none"/>
-                                <text x="300" y="390" font-family="sans-serif" font-size="22" fill="#e2e8f0" text-anchor="middle">${bridge.name}</text>
-                            </svg>`
-                        )}`;
-                        resolvedImageCache[bridge.id] = fallbackSvg;
-                        resolve(fallbackSvg);
-                    }
-                };
-                img.src = primaryUrl;
-            });
+        function createFallbackSvgDataUri(bridge) {
+            const safeName = (bridge ? bridge.name : 'Obra ICCP').replace(/[<>&'"]/g, '');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#0b1d3a"/>
+                        <stop offset="100%" stop-color="#1e4276"/>
+                    </linearGradient>
+                </defs>
+                <rect width="600" height="400" fill="url(#bg)"/>
+                <path d="M40 280 H560" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+                <path d="M90 280 C150 130, 450 130, 510 280" fill="none" stroke="#f97316" stroke-width="8"/>
+                <path d="M180 110 V280 M420 110 V280" stroke="#38bdf8" stroke-width="8"/>
+                <path d="M180 130 L300 220 M420 130 L300 220 M180 165 L260 220 M420 165 L340 220" stroke="#bae6fd" stroke-width="3"/>
+                <text x="300" y="335" font-family="sans-serif" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">${safeName}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
         }
 
-        /**
-         * Precarga en paralelo las fotografías de las estructuras seleccionadas
-         */
+        async function preloadBridgeImage(bridge) {
+            if (resolvedImageCache[bridge.id]) {
+                return resolvedImageCache[bridge.id];
+            }
+
+            const directUrl = getCommonsDirectUrl(bridge.commonsFile, 600);
+            const loadedDirect = await new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve(directUrl);
+                img.onerror = () => resolve(null);
+                img.src = directUrl;
+            });
+
+            if (loadedDirect) {
+                resolvedImageCache[bridge.id] = loadedDirect;
+                return loadedDirect;
+            }
+
+            const apiUrl = await resolveViaWikimediaApi(bridge.wikiQuery);
+            if (apiUrl) {
+                resolvedImageCache[bridge.id] = apiUrl;
+                return apiUrl;
+            }
+
+            const fallbackUri = createFallbackSvgDataUri(bridge);
+            resolvedImageCache[bridge.id] = fallbackUri;
+            return fallbackUri;
+        }
+
         async function preloadSelectedBridges(bridgesList) {
             const statusEl = document.getElementById('preload-status');
             const counterEl = document.getElementById('preload-counter');
-            
-            const pending = bridgesList.filter(b => !resolvedImageCache[b.id]);
-            if (pending.length === 0) {
-                statusEl.classList.add('hidden');
-                return;
+            if (!bridgesList || bridgesList.length === 0) return;
+
+            const uncached = bridgesList.filter(b => !resolvedImageCache[b.id]);
+            if (uncached.length === 0) return;
+
+            if (statusEl) statusEl.classList.remove('hidden');
+            let completed = 0;
+
+            await Promise.all(
+                uncached.map(async (bridge) => {
+                    const url = await preloadBridgeImage(bridge);
+                    completed++;
+                    if (counterEl) {
+                        counterEl.textContent = `${Math.round((completed / uncached.length) * 100)}%`;
+                    }
+                    document.querySelectorAll(`img[data-bridge-id="${bridge.id}"]`).forEach(img => {
+                        if (img.src !== url) img.src = url;
+                    });
+                })
+            );
+
+            if (statusEl) {
+                setTimeout(() => statusEl.classList.add('hidden'), 350);
             }
-
-            statusEl.classList.remove('hidden');
-            let loaded = 0;
-            counterEl.textContent = `0/${pending.length}`;
-
-            await Promise.all(pending.map(async (bridge) => {
-                const url = await preloadBridgeImage(bridge);
-                loaded++;
-                counterEl.textContent = `${loaded}/${pending.length}`;
-                // Actualizar cualquier etiqueta <img> ya renderizada de ese puente
-                document.querySelectorAll(`img[data-bridge-id="${bridge.id}"]`).forEach(imgEl => {
-                    if (imgEl.src !== url) imgEl.src = url;
-                });
-            }));
-
-            setTimeout(() => {
-                statusEl.classList.add('hidden');
-            }, 350);
         }
 
-        // Estado global del simulador
+        // Estado global del simulador (Dificultad inicial: 10 parejas = 20 cartas = Fácil)
         let state = {
-            pairsCount: 8,
+            pairsCount: 10,
             category: 'all', // 'all', 'sevilla', 'world'
             cards: [],
             flippedCards: [],
@@ -774,40 +842,57 @@
             peekUsed: false
         };
 
-        const STORAGE_KEY = 'olimpiada_caminos_memory_ranking_v1';
+        const STORAGE_KEY = 'olimpiada_caminos_memory_ranking_v2';
 
-        // Inicialización al cargar la ventana
+        // Inicialización al cargar la ventana y recalculo responsivo al redimensionar
         window.onload = function() {
             seedDefaultRankingIfEmpty();
             updateSliderUI(state.pairsCount);
+            updateRankingBadges();
             initGame();
-            // Precarga en segundo plano del resto del catálogo de 16 puentes
+            // Precarga en segundo plano de todo el catálogo de 24 puentes
             preloadSelectedBridges(BRIDGES_DATA);
         };
 
+        window.addEventListener('resize', () => {
+            if (state.cards.length > 0) {
+                applyOptimalGridDimensions();
+            }
+        });
+
         /**
-         * Rellena datos de ejemplo iniciales en el ranking si está vacío para motivar la competición
+         * Activa o desactiva el modo Pantalla Completa para proyección o tablet
+         */
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+
+        /**
+         * Rellena datos de ejemplo iniciales en el ranking para las nuevas categorías (10 a 24 parejas)
          */
         function seedDefaultRankingIfEmpty() {
             const existing = localStorage.getItem(STORAGE_KEY);
             if (!existing) {
                 const sampleScores = [
-                    { team: 'Los Pilares del Alamillo', pairs: 8, timeMs: 26400, moves: 11, date: '13/03/2026' },
-                    { team: 'Ingenieros de Triana', pairs: 8, timeMs: 31200, moves: 13, date: '13/03/2026' },
-                    { team: 'Equipo Dovelas Sevilla', pairs: 6, timeMs: 18500, moves: 8, date: '13/03/2026' },
-                    { team: 'Estructuras ETSi', pairs: 12, timeMs: 54800, moves: 19, date: '13/03/2026' }
+                    { team: 'Los Pilares del Alamillo', pairs: 10, timeMs: 32400, moves: 14, date: '13/03/2026' },
+                    { team: 'Ingenieros de Triana', pairs: 12, timeMs: 41200, moves: 17, date: '13/03/2026' },
+                    { team: 'Equipo Dovelas Sevilla', pairs: 16, timeMs: 58500, moves: 23, date: '13/03/2026' },
+                    { team: 'Estructuras ETSi', pairs: 24, timeMs: 96800, moves: 34, date: '13/03/2026' }
                 ];
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleScores));
             }
         }
 
         /**
-         * Cambia el filtro de categoría (Todos, Sevilla, Internacionales)
+         * Cambia el filtro de categoría (Todos: 24, Andalucía: 12, Mundo: 12)
          */
         function setCategoryFilter(cat) {
             state.category = cat;
             
-            // Actualizar botones visuales
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 btn.classList.remove('bg-sky-500', 'text-white');
                 btn.classList.add('text-sky-300');
@@ -816,24 +901,24 @@
             activeBtn.classList.remove('text-sky-300');
             activeBtn.classList.add('bg-sky-500', 'text-white');
 
-            // Ajustar máximo del deslizador si se selecciona solo Sevilla o solo Mundo (máx 8 parejas)
+            // Ajustar máximo del deslizador según el bloque seleccionado (12 máx en bloque individual, 24 en Todos)
             const slider = document.getElementById('pairs-slider');
             if (cat === 'sevilla' || cat === 'world') {
-                slider.max = 8;
-                if (state.pairsCount > 8) {
-                    state.pairsCount = 8;
-                    slider.value = 8;
-                    updateSliderUI(8);
+                slider.max = 12;
+                if (state.pairsCount > 12) {
+                    state.pairsCount = 12;
+                    slider.value = 12;
+                    updateSliderUI(12);
                 }
             } else {
-                slider.max = 16;
+                slider.max = 24;
             }
 
             initGame();
         }
 
         /**
-         * Actualiza la interfaz al mover el deslizador de dificultad
+         * Actualiza la interfaz al mover el deslizador de dificultad (10 a 24 parejas)
          */
         function handleSliderChange(val) {
             const pairs = parseInt(val, 10);
@@ -847,28 +932,25 @@
             document.getElementById('cards-count').textContent = pairs * 2;
 
             const badge = document.getElementById('difficulty-badge');
-            let label = 'Estudiante ETSi';
-            let colorClass = 'bg-sky-500/20 text-sky-300 border-sky-400/30';
+            let label = 'Fácil';
+            let colorClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30';
 
-            if (pairs <= 4) {
-                label = 'Calentamiento (1º ESO)';
+            if (pairs <= 12) {
+                label = 'Fácil';
                 colorClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30';
-            } else if (pairs <= 6) {
-                label = 'Aprendiz de Obra';
-                colorClass = 'bg-teal-500/20 text-teal-300 border-teal-400/30';
-            } else if (pairs <= 8) {
-                label = 'Estudiante ETSi';
+            } else if (pairs <= 16) {
+                label = 'Intermedio';
                 colorClass = 'bg-sky-500/20 text-sky-300 border-sky-400/30';
-            } else if (pairs <= 12) {
-                label = 'Ingeniero Junior';
+            } else if (pairs <= 20) {
+                label = 'Avanzado';
                 colorClass = 'bg-amber-500/20 text-amber-300 border-amber-400/30';
             } else {
-                label = 'Jefe de Obra CICCP';
+                label = 'Experto Nacional';
                 colorClass = 'bg-rose-500/20 text-rose-300 border-rose-400/30';
             }
 
             badge.textContent = label;
-            badge.className = `ml-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${colorClass}`;
+            badge.className = `text-[10px] font-bold px-1.5 py-0.5 rounded border ${colorClass}`;
         }
 
         /**
@@ -885,25 +967,20 @@
             state.penaltyTime = 0;
             state.peekUsed = false;
 
-            // Resetear marcadores UI
             document.getElementById('timer-display').textContent = '00:00.0';
             document.getElementById('moves-display').textContent = '0';
             document.getElementById('matches-display').textContent = `0/${state.pairsCount}`;
             document.getElementById('peek-btn').disabled = false;
 
-            // Resetear visor técnico
             resetTechBrief();
 
-            // Filtrar pool de puentes según selección
             let pool = [...BRIDGES_DATA];
             if (state.category !== 'all') {
                 pool = pool.filter(b => b.category === state.category);
             }
 
-            // Mezclar pool y seleccionar N parejas
             const selectedBridges = shuffleArray(pool).slice(0, state.pairsCount);
 
-            // Duplicar para formar parejas y mezclar el mazo final
             const deck = shuffleArray([...selectedBridges, ...selectedBridges]).map((bridge, index) => ({
                 uid: index,
                 bridgeId: bridge.id,
@@ -918,30 +995,61 @@
         }
 
         /**
-         * Renderiza el tablero adaptando las columnas al número de cartas y tamaño de pantalla
+         * Calcula dinámicamente la cuadrícula (columnas x filas) óptima según el número de cartas
+         * y la relación de aspecto real del contenedor para maximizar el tamaño de cada foto sin scroll.
+         */
+        function applyOptimalGridDimensions() {
+            const board = document.getElementById('game-board');
+            const wrapper = document.getElementById('board-wrapper');
+            const totalCards = state.cards.length;
+            if (!board || !wrapper || totalCards === 0) return;
+
+            const rect = wrapper.getBoundingClientRect();
+            const availW = Math.max(280, rect.width - 16);
+            const availH = Math.max(240, rect.height - 16);
+            const targetAspect = 1.35; // Proporción fotográfica panorámica ideal (aprox 4:3)
+
+            let bestCols = 5;
+            let bestRows = Math.ceil(totalCards / bestCols);
+            let bestScore = -Infinity;
+
+            for (let cols = 3; cols <= 10; cols++) {
+                const rows = Math.ceil(totalCards / cols);
+                const emptySlots = (cols * rows) - totalCards;
+                // Penalizar cuadrículas con muchos huecos vacíos
+                if (emptySlots > Math.floor(cols / 2)) continue;
+
+                const cellW = availW / cols;
+                const cellH = availH / rows;
+                const cellAspect = cellW / cellH;
+
+                // Área efectiva de la foto dentro de la celda manteniendo buena proporción
+                const area = cellW * cellH;
+                const aspectPenalty = Math.abs(Math.log(cellAspect / targetAspect));
+                const score = area / (1 + aspectPenalty * 1.4) - (emptySlots * 1500);
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestCols = cols;
+                    bestRows = rows;
+                }
+            }
+
+            board.style.gridTemplateColumns = `repeat(${bestCols}, minmax(0, 1fr))`;
+            board.style.gridTemplateRows = `repeat(${bestRows}, minmax(0, 1fr))`;
+        }
+
+        /**
+         * Renderiza el tablero maximizando el tamaño de cada fotografía
          */
         function renderBoard() {
             const board = document.getElementById('game-board');
             board.innerHTML = '';
+            board.className = 'w-full h-full grid gap-1.5 sm:gap-2';
+            applyOptimalGridDimensions();
 
-            const totalCards = state.cards.length;
-            let gridColsClass = 'grid-cols-4 sm:grid-cols-4 md:grid-cols-4 max-w-2xl mx-auto';
-
-            if (totalCards === 8) {
-                gridColsClass = 'grid-cols-2 sm:grid-cols-4 max-w-2xl mx-auto';
-            } else if (totalCards === 12) {
-                gridColsClass = 'grid-cols-3 sm:grid-cols-4 max-w-3xl mx-auto';
-            } else if (totalCards === 16) {
-                gridColsClass = 'grid-cols-4 sm:grid-cols-4 max-w-3xl mx-auto';
-            } else if (totalCards === 20) {
-                gridColsClass = 'grid-cols-4 sm:grid-cols-5 max-w-4xl mx-auto';
-            } else if (totalCards === 24) {
-                gridColsClass = 'grid-cols-4 sm:grid-cols-6 max-w-5xl mx-auto';
-            } else if (totalCards >= 28) {
-                gridColsClass = 'grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 max-w-6xl mx-auto';
-            }
-
-            board.className = `w-full grid gap-3 sm:gap-4 ${gridColsClass}`;
+            const isDense = state.cards.length >= 36;
+            const titleTextClass = isDense ? 'text-[9px] sm:text-[11px]' : 'text-[10px] sm:text-xs';
 
             state.cards.forEach((card, idx) => {
                 const cardEl = document.createElement('div');
@@ -952,30 +1060,29 @@
                 const badgeColor = card.data.category === 'sevilla' 
                     ? 'bg-amber-500/90 text-slate-950 border-amber-300/70' 
                     : 'bg-sky-500/90 text-slate-950 border-sky-300/70';
-                const badgeText = card.data.category === 'sevilla' ? 'SEVILLA' : 'ICCP';
+                const badgeText = card.data.category === 'sevilla' ? 'AND' : 'ICCP';
                 const imgSrc = resolvedImageCache[card.data.id] || getCommonsDirectUrl(card.data.commonsFile, 600);
 
                 cardEl.innerHTML = `
-                    <div class="card-inner shadow-lg">
+                    <div class="card-inner shadow-md">
                         <!-- DORSO DE LA CARTA (Plano Técnico CICCP) -->
-                        <div class="card-back bg-gradient-to-br from-blueprint-800 to-blueprint-950 border-2 border-sky-500/35 group-hover:border-sky-400/80 transition-colors flex flex-col items-center justify-center p-2">
-                            <!-- Esquinas técnicas -->
-                            <div class="absolute top-1.5 left-1.5 w-2 h-2 border-t border-l border-sky-400/50"></div>
-                            <div class="absolute top-1.5 right-1.5 w-2 h-2 border-t border-r border-sky-400/50"></div>
-                            <div class="absolute bottom-1.5 left-1.5 w-2 h-2 border-b border-l border-sky-400/50"></div>
-                            <div class="absolute bottom-1.5 right-1.5 w-2 h-2 border-b border-r border-sky-400/50"></div>
+                        <div class="card-back bg-gradient-to-br from-blueprint-800 to-blueprint-950 border border-sky-500/35 group-hover:border-sky-400/80 transition-colors flex flex-col items-center justify-center p-1">
+                            <div class="absolute top-1 left-1 w-1.5 h-1.5 border-t border-l border-sky-400/50"></div>
+                            <div class="absolute top-1 right-1 w-1.5 h-1.5 border-t border-r border-sky-400/50"></div>
+                            <div class="absolute bottom-1 left-1 w-1.5 h-1.5 border-b border-l border-sky-400/50"></div>
+                            <div class="absolute bottom-1 right-1 w-1.5 h-1.5 border-b border-r border-sky-400/50"></div>
                             
-                            <svg class="w-8 h-8 sm:w-10 sm:h-10 text-sky-400/75 group-hover:text-sky-300 transition-colors" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <svg class="w-6 h-6 sm:w-8 sm:h-8 text-sky-400/75 group-hover:text-sky-300 transition-colors" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8">
                                 <path d="M4 28 H36" stroke-linecap="round"/>
                                 <path d="M8 28 C12 15, 28 15, 32 28" />
                                 <path d="M13 12 V28 M27 12 V28" />
                                 <path d="M13 14 L20 21 M27 14 L20 21" stroke-width="1.2"/>
                             </svg>
-                            <span class="mt-1 text-[10px] font-mono tracking-widest text-sky-300/70 font-bold">ICCP • US</span>
+                            <span class="mt-0.5 text-[9px] font-mono tracking-widest text-sky-300/70 font-bold">ICCP</span>
                         </div>
 
-                        <!-- ANVERSO DE LA CARTA (Fotografía Real de Wikimedia Commons) -->
-                        <div class="card-front bg-blueprint-950 border-2 border-sky-400/70">
+                        <!-- ANVERSO DE LA CARTA (Fotografía Real a Tamaño Máximo) -->
+                        <div class="card-front bg-blueprint-950 border border-sky-400/70">
                             <img 
                                 src="${imgSrc}" 
                                 data-bridge-id="${card.data.id}"
@@ -985,13 +1092,11 @@
                                 onerror="handleImageFallback(this, '${card.data.id}')"
                                 class="w-full h-full object-cover block"
                             />
-                            <!-- Etiqueta superior discreta -->
-                            <span class="absolute top-1.5 right-1.5 text-[8px] sm:text-[9px] font-mono font-extrabold px-1.5 py-0.5 rounded shadow border ${badgeColor}">
+                            <span class="absolute top-1 right-1 text-[8px] font-mono font-extrabold px-1 py-0.2 rounded shadow border ${badgeColor}">
                                 ${badgeText}
                             </span>
-                            <!-- Etiqueta inferior discreta sobre degradado -->
-                            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-transparent px-2 pt-4 pb-1.5 text-center">
-                                <p class="text-[10px] sm:text-xs font-bold text-white leading-tight truncate drop-shadow" title="${escapeHTML(card.data.name)}">
+                            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-transparent px-1.5 pt-3 pb-1 text-center">
+                                <p class="${titleTextClass} font-bold text-white leading-tight truncate drop-shadow" title="${escapeHTML(card.data.name)}">
                                     ${escapeHTML(card.data.name)}
                                 </p>
                             </div>
@@ -1006,38 +1111,44 @@
         /**
          * Manejador de respaldo por si alguna imagen individual falla al renderizar en el DOM
          */
-        async function handleImageFallback(imgElement, bridgeId) {
-            if (imgElement.dataset.fallbackTried === 'true') return;
-            imgElement.dataset.fallbackTried = 'true';
+        async function handleImageFallback(imgEl, bridgeId) {
+            if (imgEl.dataset.fallbackAttempted === 'true') return;
+            imgEl.dataset.fallbackAttempted = 'true';
+
             const bridge = BRIDGES_DATA.find(b => b.id === bridgeId);
             if (!bridge) return;
-            const resolvedUrl = await preloadBridgeImage(bridge);
-            imgElement.src = resolvedUrl;
+
+            const apiUrl = await resolveViaWikimediaApi(bridge.wikiQuery);
+            if (apiUrl) {
+                resolvedImageCache[bridgeId] = apiUrl;
+                imgEl.src = apiUrl;
+            } else {
+                const svgFallback = createFallbackSvgDataUri(bridge);
+                resolvedImageCache[bridgeId] = svgFallback;
+                imgEl.src = svgFallback;
+            }
         }
 
         /**
-         * Lógica al hacer clic o tocar una carta
+         * Lógica principal al hacer clic o tocar una carta
          */
         function handleCardClick(index) {
-            if (state.isLocked) return;
-
             const card = state.cards[index];
-            if (card.isFlipped || card.isMatched) return;
+            if (!card || state.isLocked || card.isFlipped || card.isMatched) return;
 
-            // Arrancar cronómetro en el primer movimiento
             if (!state.timerStarted) {
                 startTimer();
             }
 
-            // Voltear carta manteniendo z-index elevado durante toda la transición 3D
             card.isFlipped = true;
-            const cardEl = document.querySelector(`.card-slot[data-index="${index}"]`);
-            cardEl.classList.add('is-flipping', 'is-flipped');
-            setTimeout(() => cardEl.classList.remove('is-flipping'), 600);
-
             state.flippedCards.push(index);
 
-            // Comprobar si hay 2 cartas volteadas
+            const slotEl = document.querySelector(`.card-slot[data-index="${index}"]`);
+            if (slotEl) {
+                slotEl.classList.add('is-flipping', 'is-flipped');
+                setTimeout(() => slotEl.classList.remove('is-flipping'), 540);
+            }
+
             if (state.flippedCards.length === 2) {
                 state.moves++;
                 document.getElementById('moves-display').textContent = state.moves;
@@ -1046,7 +1157,7 @@
         }
 
         /**
-         * Comprueba si las dos cartas seleccionadas forman pareja
+         * Comprueba si las dos cartas volteadas forman pareja
          */
         function checkForMatch() {
             state.isLocked = true;
@@ -1055,99 +1166,92 @@
             const card2 = state.cards[idx2];
 
             if (card1.bridgeId === card2.bridgeId) {
-                // ¡Pareja encontrada!
                 card1.isMatched = true;
                 card2.isMatched = true;
                 state.matchedPairs++;
-
-                const el1 = document.querySelector(`.card-slot[data-index="${idx1}"]`);
-                const el2 = document.querySelector(`.card-slot[data-index="${idx2}"]`);
-                el1.classList.add('is-matched');
-                el2.classList.add('is-matched');
-
                 document.getElementById('matches-display').textContent = `${state.matchedPairs}/${state.pairsCount}`;
-                
-                // Mostrar ficha técnica con la fotografía real de la obra recién emparejada
+
+                const slot1 = document.querySelector(`.card-slot[data-index="${idx1}"]`);
+                const slot2 = document.querySelector(`.card-slot[data-index="${idx2}"]`);
+                if (slot1) slot1.classList.add('is-matched');
+                if (slot2) slot2.classList.add('is-matched');
+
                 updateTechBrief(card1.data);
 
                 state.flippedCards = [];
                 state.isLocked = false;
 
-                // Verificar fin de la partida
                 if (state.matchedPairs === state.pairsCount) {
                     handleVictory();
                 }
             } else {
-                // No coinciden: voltear de nuevo tras breve pausa manteniendo z-index elevado al cerrar
                 setTimeout(() => {
                     card1.isFlipped = false;
                     card2.isFlipped = false;
-                    const el1 = document.querySelector(`.card-slot[data-index="${idx1}"]`);
-                    const el2 = document.querySelector(`.card-slot[data-index="${idx2}"]`);
-                    if (el1) {
-                        el1.classList.add('is-flipping');
-                        el1.classList.remove('is-flipped');
-                        setTimeout(() => el1.classList.remove('is-flipping'), 600);
+
+                    const slot1 = document.querySelector(`.card-slot[data-index="${idx1}"]`);
+                    const slot2 = document.querySelector(`.card-slot[data-index="${idx2}"]`);
+                    if (slot1) {
+                        slot1.classList.add('is-flipping');
+                        slot1.classList.remove('is-flipped');
+                        setTimeout(() => slot1.classList.remove('is-flipping'), 540);
                     }
-                    if (el2) {
-                        el2.classList.add('is-flipping');
-                        el2.classList.remove('is-flipped');
-                        setTimeout(() => el2.classList.remove('is-flipping'), 600);
+                    if (slot2) {
+                        slot2.classList.add('is-flipping');
+                        slot2.classList.remove('is-flipped');
+                        setTimeout(() => slot2.classList.remove('is-flipping'), 540);
                     }
 
                     state.flippedCards = [];
                     state.isLocked = false;
-                }, 780);
+                }, 800);
             }
         }
 
         /**
-         * Función de "Inspección Rápida" (Peek): muestra todas las cartas 2 segundos añadiendo 5s de penalización
+         * Inspección rápida de 2 segundos (+5s de penalización)
          */
         function triggerPeek() {
-            if (state.isLocked || state.peekUsed || state.matchedPairs === state.pairsCount) return;
+            if (state.peekUsed || state.isLocked || state.matchedPairs === state.pairsCount) return;
 
             state.peekUsed = true;
             document.getElementById('peek-btn').disabled = true;
-            state.isLocked = true;
 
             if (!state.timerStarted) {
                 startTimer();
             }
-
-            // Añadir penalización de 5 segundos (5000 ms)
             state.penaltyTime += 5000;
+            updateTimerDisplay();
 
-            // Voltear temporalmente todas las cartas no emparejadas
-            const cardElements = document.querySelectorAll('.card-slot');
-            state.cards.forEach((c, idx) => {
-                if (!c.isMatched) {
-                    cardElements[idx].classList.add('is-flipping', 'is-flipped');
+            state.isLocked = true;
+            const unflippedSlots = [];
+
+            state.cards.forEach((card, idx) => {
+                if (!card.isFlipped && !card.isMatched) {
+                    const slot = document.querySelector(`.card-slot[data-index="${idx}"]`);
+                    if (slot) {
+                        slot.classList.add('is-flipped');
+                        unflippedSlots.push(slot);
+                    }
                 }
             });
 
             setTimeout(() => {
-                state.cards.forEach((c, idx) => {
-                    if (!c.isMatched && !c.isFlipped) {
-                        cardElements[idx].classList.remove('is-flipped');
-                        setTimeout(() => cardElements[idx].classList.remove('is-flipping'), 600);
-                    }
-                });
+                unflippedSlots.forEach(slot => slot.classList.remove('is-flipped'));
                 state.isLocked = false;
             }, 2000);
         }
 
         /**
-         * Actualiza el panel con los datos reales y miniatura fotográfica de la obra emparejada
+         * Actualiza el panel lateral con los datos reales y fotografía de la obra emparejada
          */
         function updateTechBrief(bridge) {
             const box = document.getElementById('tech-brief-box');
-            box.classList.remove('border-sky-400/25');
-            box.classList.add('border-emerald-400/60', 'bg-emerald-950/30');
+            box.classList.add('border-emerald-400/50');
 
             const imgSrc = resolvedImageCache[bridge.id] || getCommonsDirectUrl(bridge.commonsFile, 600);
             const iconBox = document.getElementById('tech-brief-icon');
-            iconBox.className = 'w-16 h-12 rounded-lg overflow-hidden bg-blueprint-950 border border-emerald-400/40 shrink-0';
+            iconBox.className = 'w-20 sm:w-28 lg:w-full h-16 sm:h-20 lg:h-36 rounded-lg overflow-hidden bg-blueprint-950 border border-emerald-400/50 shrink-0';
             iconBox.innerHTML = `<img src="${imgSrc}" alt="${escapeHTML(bridge.name)}" class="w-full h-full object-cover" />`;
 
             document.getElementById('tech-brief-tag').textContent = bridge.year;
@@ -1159,31 +1263,28 @@
 
         function resetTechBrief() {
             const box = document.getElementById('tech-brief-box');
-            box.className = 'bg-blueprint-950/70 border border-sky-400/25 rounded-xl p-3 flex items-center gap-3 min-h-[84px] transition-all';
+            box.className = 'flex-1 flex flex-row lg:flex-col gap-2.5 min-w-0';
             const iconBox = document.getElementById('tech-brief-icon');
-            iconBox.className = 'w-12 h-12 rounded-lg bg-sky-500/10 border border-sky-400/20 flex items-center justify-center shrink-0 text-sky-400';
+            iconBox.className = 'w-20 sm:w-28 lg:w-full h-16 sm:h-20 lg:h-36 rounded-lg bg-blueprint-950 border border-sky-400/25 flex items-center justify-center shrink-0 text-sky-400 overflow-hidden';
             iconBox.innerHTML = `
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>`;
-            document.getElementById('tech-brief-tag').textContent = 'Instrucciones';
+            document.getElementById('tech-brief-tag').textContent = 'Ficha Técnica';
             document.getElementById('tech-brief-tag').className = 'text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold';
-            document.getElementById('tech-brief-loc').textContent = 'Listo para iniciar';
-            document.getElementById('tech-brief-title').textContent = 'Voltea una carta para activar el cronómetro';
-            document.getElementById('tech-brief-desc').textContent = 'Empareja cada obra de ingeniería civil en el menor tiempo y con el menor número de fallos posible.';
+            document.getElementById('tech-brief-loc').textContent = 'Sede ETSi Sevilla';
+            document.getElementById('tech-brief-title').textContent = 'Voltea una carta para iniciar';
+            document.getElementById('tech-brief-desc').textContent = 'Empareja cada obra de ingeniería civil. Al acertar una pareja verás aquí su tipología y datos estructurales.';
         }
 
         /**
          * Control del Cronómetro de Alta Precisión
          */
         function startTimer() {
+            if (state.timerStarted) return;
             state.timerStarted = true;
             state.startTime = performance.now();
-            state.timerInterval = setInterval(() => {
-                const now = performance.now();
-                state.elapsedTime = (now - state.startTime) + state.penaltyTime;
-                document.getElementById('timer-display').textContent = formatTime(state.elapsedTime);
-            }, 50);
+            state.timerInterval = setInterval(updateTimerDisplay, 50);
         }
 
         function stopTimer() {
@@ -1193,26 +1294,37 @@
             }
         }
 
+        function getTotalTimeMs() {
+            if (!state.timerStarted) return state.penaltyTime;
+            return (performance.now() - state.startTime) + state.penaltyTime;
+        }
+
+        function updateTimerDisplay() {
+            state.elapsedTime = getTotalTimeMs();
+            document.getElementById('timer-display').textContent = formatTime(state.elapsedTime);
+        }
+
         function formatTime(ms) {
-            const totalSeconds = ms / 1000;
+            const totalSeconds = Math.max(0, ms) / 1000;
             const minutes = Math.floor(totalSeconds / 60);
             const seconds = Math.floor(totalSeconds % 60);
-            const tenths = Math.floor((ms % 1000) / 100);
-
-            const minStr = String(minutes).padStart(2, '0');
-            const secStr = String(seconds).padStart(2, '0');
-            return `${minStr}:${secStr}.${tenths}`;
+            const tenths = Math.floor((totalSeconds * 10) % 10);
+            return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${tenths}`;
         }
 
         /**
-         * Gestión de Victoria y Modal de Resultados
+         * Gestión de Victoria y Guardado en Ranking
          */
         function handleVictory() {
             stopTimer();
-            const finalMs = Math.round(state.elapsedTime);
-            const accuracy = Math.round((state.pairsCount / state.moves) * 100);
+            const finalMs = Math.round(getTotalTimeMs());
+            state.elapsedTime = finalMs;
+            document.getElementById('timer-display').textContent = formatTime(finalMs);
 
-            document.getElementById('victory-subtitle').textContent = `Modalidad: ${state.pairsCount} parejas (${state.pairsCount * 2} cartas)`;
+            const accuracy = state.moves > 0 ? Math.round((state.pairsCount / state.moves) * 100) : 100;
+            const levelText = document.getElementById('difficulty-badge').textContent;
+
+            document.getElementById('victory-subtitle').textContent = `Nivel: ${levelText} (${state.pairsCount} parejas)`;
             document.getElementById('final-time').textContent = formatTime(finalMs);
             document.getElementById('final-moves').textContent = state.moves;
             document.getElementById('final-accuracy').textContent = `${accuracy}%`;
@@ -1229,25 +1341,27 @@
             modal.classList.remove('flex');
         }
 
-        /**
-         * Guardado y renderizado del Ranking persistente
-         */
         function saveScore(event) {
             event.preventDefault();
             const teamInput = document.getElementById('team-name');
-            const teamName = teamInput.value.trim() || 'Equipo Anónimo ETSi';
+            const teamName = teamInput.value.trim();
+            if (!teamName) return;
+
+            const today = new Date();
+            const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
 
             const newRecord = {
                 team: teamName,
                 pairs: state.pairsCount,
                 timeMs: Math.round(state.elapsedTime),
                 moves: state.moves,
-                date: new Date().toLocaleDateString('es-ES')
+                date: dateStr
             };
 
             const records = getRankingRecords();
             records.push(newRecord);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            updateRankingBadges();
 
             teamInput.value = '';
             closeVictoryModal();
@@ -1265,18 +1379,54 @@
             }
         }
 
+        /**
+         * Actualiza el contador de récords en la barra superior y el mini Top-3 del panel lateral
+         */
+        function updateRankingBadges() {
+            const records = getRankingRecords();
+            const countBadge = document.getElementById('ranking-count-badge');
+            if (countBadge) {
+                countBadge.textContent = records.length;
+            }
+
+            const miniContainer = document.getElementById('sidebar-mini-ranking');
+            if (!miniContainer) return;
+
+            const topRecords = [...records]
+                .sort((a, b) => (b.pairs - a.pairs) || (a.timeMs - b.timeMs))
+                .slice(0, 3);
+
+            if (topRecords.length === 0) {
+                miniContainer.innerHTML = `<span class="text-slate-400 text-[10px]">Sin récords aún</span>`;
+                return;
+            }
+
+            miniContainer.innerHTML = topRecords.map((rec, i) => `
+                <div class="flex items-center justify-between gap-1.5 bg-blueprint-950/80 border border-sky-500/15 rounded px-2 py-1">
+                    <div class="truncate">
+                        <span class="font-mono text-amber-400 font-bold mr-1">${i + 1}.</span>
+                        <span class="text-slate-200 font-medium">${escapeHTML(rec.team)}</span>
+                    </div>
+                    <div class="font-mono text-[10px] shrink-0 text-right">
+                        <span class="text-sky-400 mr-1">${rec.pairs}p</span>
+                        <span class="text-safety-500 font-bold">${formatTime(rec.timeMs)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         function openRankingModal() {
-            renderRankingTable();
             const modal = document.getElementById('ranking-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            renderRankingTable();
         }
 
         function closeRankingModal() {
-            cancelClearRanking();
             const modal = document.getElementById('ranking-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            cancelClearRanking();
         }
 
         function renderRankingTable() {
@@ -1289,55 +1439,37 @@
                 records = records.filter(r => r.pairs === targetPairs);
             }
 
-            // Ordenar: primero por mayor número de parejas (si se ven todas), luego menor tiempo, luego menos intentos
-            records.sort((a, b) => {
-                if (filterVal === 'all' && b.pairs !== a.pairs) {
-                    return b.pairs - a.pairs;
-                }
-                if (a.timeMs !== b.timeMs) {
-                    return a.timeMs - b.timeMs;
-                }
-                return a.moves - b.moves;
-            });
-
-            tbody.innerHTML = '';
+            records.sort((a, b) => (a.timeMs - b.timeMs) || (a.moves - b.moves));
 
             if (records.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="5" class="py-8 text-center text-slate-400 text-xs">
-                            Aún no hay registros en esta categoría. ¡Completa una partida para inaugurar el marcador!
+                        <td colspan="5" class="py-8 px-4 text-center text-slate-400 text-xs">
+                            No hay tiempos registrados en esta categoría todavía.
                         </td>
-                    </tr>
-                `;
+                    </tr>`;
                 return;
             }
 
-            records.forEach((rec, index) => {
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-sky-500/5 transition-colors';
+            tbody.innerHTML = records.map((rec, index) => {
+                const pos = index + 1;
+                let medal = `<span class="font-mono text-slate-400">${pos}º</span>`;
+                if (pos === 1) medal = `<span class="font-mono font-bold text-amber-400">1º 🏆</span>`;
+                else if (pos === 2) medal = `<span class="font-mono font-bold text-slate-300">2º 🥈</span>`;
+                else if (pos === 3) medal = `<span class="font-mono font-bold text-amber-600">3º 🥉</span>`;
 
-                let posBadge = `<span class="font-mono text-slate-400 font-bold">#${index + 1}</span>`;
-                if (index === 0) posBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 border border-amber-400/40 font-bold text-xs">1º</span>`;
-                else if (index === 1) posBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-300/20 text-slate-200 border border-slate-300/40 font-bold text-xs">2º</span>`;
-                else if (index === 2) posBadge = `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-700/30 text-orange-300 border border-orange-500/40 font-bold text-xs">3º</span>`;
-
-                tr.innerHTML = `
-                    <td class="py-2.5 px-3">${posBadge}</td>
-                    <td class="py-2.5 px-3 font-semibold text-white">
-                        ${escapeHTML(rec.team)}
-                        <span class="block text-[10px] text-slate-400 font-normal">${rec.date}</span>
-                    </td>
-                    <td class="py-2.5 px-3">
-                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-blueprint-800 text-sky-300 border border-sky-500/20">
-                            ${rec.pairs} parejas
-                        </span>
-                    </td>
-                    <td class="py-2.5 px-3 font-mono font-bold text-safety-500">${formatTime(rec.timeMs)}</td>
-                    <td class="py-2.5 px-3 text-right font-mono text-slate-300">${rec.moves}</td>
-                `;
-                tbody.appendChild(tr);
-            });
+                return `
+                    <tr class="hover:bg-sky-500/5 transition">
+                        <td class="py-2.5 px-3 whitespace-nowrap">${medal}</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">
+                            ${escapeHTML(rec.team)}
+                            <span class="block text-[10px] font-normal text-slate-400">${escapeHTML(rec.date || '')}</span>
+                        </td>
+                        <td class="py-2.5 px-3 font-mono text-xs text-sky-300">${rec.pairs} parejas</td>
+                        <td class="py-2.5 px-3 font-mono font-bold text-safety-500">${formatTime(rec.timeMs)}</td>
+                        <td class="py-2.5 px-3 font-mono text-right text-slate-300">${rec.moves}</td>
+                    </tr>`;
+            }).join('');
         }
 
         function requestClearRanking() {
@@ -1351,6 +1483,7 @@
         function confirmClearRanking() {
             localStorage.removeItem(STORAGE_KEY);
             cancelClearRanking();
+            updateRankingBadges();
             renderRankingTable();
         }
 
@@ -1367,9 +1500,12 @@
         }
 
         function escapeHTML(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
     </script>
 </body>
